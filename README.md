@@ -19,7 +19,7 @@ The mods and the editor are in English by default. Polish is included: set `Lang
 | What | Version | Where |
 |---|---|---|
 | **The Settlers II 10th Anniversary** with the add-on **Vikings** | build 11758, Gold Edition | your own copy; this project contains no files of the game |
-| **Community Patch** (widescreen zoom, lobby) | tested with 2.3 | [S2-modders/Settlers-DNG-Patches](https://github.com/S2-modders/Settlers-DNG-Patches), [releases](https://github.com/S2-modders/Settlers-DNG-Patches/releases) |
+| **Community Patch** (widescreen zoom, lobby) | tested with 2.3 | [S2-modders/Settlers-DNG-Patches](https://github.com/martinconstam/Settlers2-10th-CommunityPack), [releases](https://github.com/S2-modders/Settlers-DNG-Patches/releases) |
 | **Widescreen Fix with Fog Fix** | tested with 1.11 | GitHub: [release 1.11](https://github.com/S2-modders/Settlers-DNG-Patches/releases/tag/1.11); the installer with the Fog Fix is on [ModDB](https://www.moddb.com/games/the-settlers-ii-10th-anniversary/downloads/widescreen-fix/) |
 | **K. Rebalance Patch** | tested with 1.2.0 | [ModDB](https://www.moddb.com/games/the-settlers-ii-10th-anniversary) |
 | **Python**, only for the setup | 3.9 or newer | [python.org](https://www.python.org/downloads/), tick "Add python.exe to PATH" |
