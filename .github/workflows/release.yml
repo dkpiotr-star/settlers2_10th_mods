@@ -1,0 +1,59 @@
+# Builds the package from the sources on GitHub's own computer and publishes it as a release.
+# Runs when a tag such as v1.7.0 is pushed. By hand (Actions > release > Run workflow) choose the tag, not a branch.
+name: release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: write          # the release
+  id-token: write          # the signed statement where the file was built
+  attestations: write
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      KIT: 2.12.1
+      KIT_SHA256: 58deaaa79fea67fea6ee87e3af4bd10bf82d185980acb9ec2477d3bb3a81df9e
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: The tag must name the version in the sources
+        run: |
+          test "$GITHUB_REF_TYPE" = tag
+          grep -q "\"S2 mods ${GITHUB_REF_NAME#v}\"" mods/src/loader.c
+      - name: Nothing private and no game files
+        run: python tools/check.py
+      - name: Get the compiler
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/kit.exe" "https://github.com/skeeto/w64devkit/releases/download/v$KIT/w64devkit-x86-$KIT.7z.exe"
+          echo "$KIT_SHA256 *$RUNNER_TEMP/kit.exe" | sha256sum -c -
+          7z x -y -o"$RUNNER_TEMP/kit" "$RUNNER_TEMP/kit.exe" > /dev/null
+      - name: Build
+        run: |
+          python tools/build.py "$RUNNER_TEMP/kit/w64devkit"
+          cp "dist/S2_mods_${GITHUB_REF_NAME#v}.zip" S2_mods.zip
+          sha256sum S2_mods.zip
+      - name: Sign where the file comes from
+        if: ${{ !github.event.repository.private }}      # GitHub offers this to public repositories
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: S2_mods.zip
+      - name: Publish
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          printf '%s\n' "Download **S2_mods.zip** below, then follow the [installation](https://github.com/$GH_REPO#installation)." "" "Needs The Settlers II 10th Anniversary with Vikings, build 11758, Gold Edition. What is new: \`README.txt\` in the package." "" "GitHub built this file from the sources of this version ([log](https://github.com/$GH_REPO/actions/runs/$GITHUB_RUN_ID))." "" "SHA-256: \`$(sha256sum S2_mods.zip | cut -c1-64)\`" > notes.md
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" S2_mods.zip --clobber
+            gh release edit "$GITHUB_REF_NAME" --notes-file notes.md
+          else
+            gh release create "$GITHUB_REF_NAME" S2_mods.zip --verify-tag --title "S2 mods $V" --notes-file notes.md
+          fi

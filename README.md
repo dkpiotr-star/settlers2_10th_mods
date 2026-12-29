@@ -2,6 +2,10 @@
 
 Mods, a new computer opponent and an extended map editor for **The Settlers II 10th Anniversary – Vikings**.
 
+## [⬇ Download S2_mods.zip](https://github.com/dkpiotr-star/settlers2_10th_mods/releases/latest/download/S2_mods.zip)
+
+The newest version, built by GitHub from the sources on this page ([all versions](https://github.com/dkpiotr-star/settlers2_10th_mods/releases)). Then see [Installation](#installation). You need [build 11758, Gold Edition](#which-version-of-the-game).
+
 ![A lookout tower with the order "defence"](docs/images/tower_defence.jpg)
 
 - [Requirements](#requirements) · [Installation](#installation) · [The new AI](#the-new-ai) · [New in the game](#new-in-the-game) · [Map editor](#map-editor) · [Game logs](#game-logs-off-by-default) · [Building from source](#building-from-source)
@@ -43,11 +47,21 @@ With another version nothing breaks: the mods notice it and stay off. We cannot 
 1. Install the game, the add-on and its official patch, then the patches from the table above. These mods come **last**.
 2. Close the game and back up its `bin` folder.
 3. If `bin` has a `d3d9.dll` (Community Patch), rename it to `d3d9_community.dll`. The mods load it.
-4. Download `S2_mods_<version>.zip` from the [Releases](../../releases) page and extract it into the main game folder, the one with `bin` and `data`.
+4. [Download S2_mods.zip](https://github.com/dkpiotr-star/settlers2_10th_mods/releases/latest/download/S2_mods.zip) and extract it into the main game folder, the one with `bin` and `data`.
 5. Run `SETUP.bat` there once. In about a minute it makes the new pictures, the 4th opponent and the editor from your own game files.
 6. Play as usual. `EDITOR.bat` starts the editor.
 
 `bin\s2mods\s2mods.log` must say "Vikings 11758 (Gold) found, hooks installed". No file of the game is changed. If you install a patch again later, it may replace `d3d9.dll`: repeat steps 3 and 4.
+
+### Is the download safe?
+
+Nobody uploads the ZIP by hand. GitHub builds it from the sources you see here, and every release links to the log of its build and names its SHA-256. With the [GitHub CLI](https://cli.github.com/) you can check that your file is the one GitHub built:
+
+```
+gh attestation verify S2_mods.zip --repo dkpiotr-star/settlers2_10th_mods
+```
+
+This proves where the file comes from. It is not a virus scan, and the files are not signed with a Windows certificate, so Windows or an antivirus program may still warn about them: the mods load through a `d3d9.dll` and change the running game in memory, which such programs do not like. Download only from this page.
 
 ## The new AI
 
@@ -171,7 +185,7 @@ python tools/build.py C:\w64devkit
 
 The package is then in `dist`. With names at the end, such as `tower bridge`, only these mods are built, into `build`.
 
-For a new version change the number in `mods/src/loader.c` and `mods/src/command_log.c` (the build stops if they differ) and describe it in `mods/text/README.txt`. Run `python tools/check.py` before every push.
+For a new version change the number in `mods/src/loader.c` and `mods/src/command_log.c` (the build stops if they differ) and describe it in `mods/text/README.txt`. Run `python tools/check.py` before every push. Pushing a tag with that number, such as `v1.7.0`, makes GitHub build and publish the release (`.github/workflows/release.yml`).
 
 ## License
 
