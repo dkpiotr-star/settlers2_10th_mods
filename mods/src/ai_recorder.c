@@ -283,7 +283,7 @@ __declspec(dllexport) void __cdecl S2AINote(const char* text) {    // a line fro
 __declspec(dllexport) int __cdecl S2ModInit(const S2Host* host) {
     WCHAR v[16]; char t[80]; u8 call[5] = { 0xE8 };
     g_host = host;
-    if (host->apiVersion != S2_API_VERSION || !GetPrivateProfileIntW(L"Logs", L"Enabled", 1, host->ini) || !GetPrivateProfileIntW(L"AIRecorder", L"Enabled", 1, host->ini)) return 0;
+    if (host->apiVersion != S2_API_VERSION || !GetPrivateProfileIntW(L"Logs", L"Enabled", 0, host->ini) || !GetPrivateProfileIntW(L"AIRecorder", L"Enabled", 1, host->ini)) return 0;
     for (int i = 0; i < (int)(sizeof(SIGS) / sizeof(SIGS[0])); i++)
         if (!host->sameBytes(SIGS[i].addr, SIGS[i].bytes, SIGS[i].len)) { wsprintfA(t, "game code differs: %s", SIGS[i].name); host->log("ai_recorder", t); return 0; }
     g_record = GetPrivateProfileIntW(L"AIRecorder", L"Log", 1, host->ini);

@@ -155,10 +155,9 @@ Every player installs in this order: the same version of the game, the same K. R
 in the same version with the same settings. A check code appears at the start of a game with
 computer players and must be the same on every computer. Not tested online yet: play a short game first, and save often.
 
-LOGS (bin\s2mods\ai_logs): two files per game, also in a network game. ai_*.txt: what every player owns and builds.
-commands_*.txt: the orders in the game and this player's mouse clicks. Nothing is sent anywhere. Before sending them, close
+LOGS OF GAMES (off by default). On: [Logs] Enabled = 1 in s2mods.ini. In bin\s2mods\ai_logs there are then two files per game, also in a network game. ai_*.txt: what every player owns and builds.
+commands_*.txt: the orders in the game and this player's mouse clicks. They stay on your computer, the mods send nothing. To share them, close
 the game and double-click bin\s2mods\PACK_LOGS.bat: it makes S2_logs_<date>.zip in the same folder. Each player packs their own.
-Off: [Logs] Enabled = 0 in s2mods.ini.
 s2mods.log: useful when something goes wrong.
 
 REMOVAL

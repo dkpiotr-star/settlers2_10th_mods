@@ -120,7 +120,7 @@ static void __cdecl frame(void) {
 __declspec(dllexport) int __cdecl S2ModInit(const S2Host* host) {
     WCHAR path[MAX_PATH]; char b[200]; SYSTEMTIME t;
     g_host = host;
-    if (host->apiVersion != S2_API_VERSION || !GetPrivateProfileIntW(L"Logs", L"Enabled", 1, host->ini) || !GetPrivateProfileIntW(L"CommandLog", L"Enabled", 1, host->ini)) return 0;
+    if (host->apiVersion != S2_API_VERSION || !GetPrivateProfileIntW(L"Logs", L"Enabled", 0, host->ini) || !GetPrivateProfileIntW(L"CommandLog", L"Enabled", 1, host->ini)) return 0;
     for (int i = 0; i < (int)(sizeof(SIGS) / sizeof(SIGS[0])); i++)
         if (!host->sameBytes(SIGS[i].addr, SIGS[i].bytes, SIGS[i].len)) { host->log("command_log", "game code differs"); return 0; }
     g_clicks = GetPrivateProfileIntW(L"CommandLog", L"Clicks", 1, host->ini);

@@ -4,7 +4,7 @@ Mods, a new computer opponent and an extended map editor for **The Settlers II 1
 
 ![A lookout tower with the order "defence"](docs/images/tower_defence.jpg)
 
-- [Requirements](#requirements) · [Installation](#installation) · [The new AI](#the-new-ai) · [New in the game](#new-in-the-game) · [Map editor](#map-editor) · [Building from source](#building-from-source)
+- [Requirements](#requirements) · [Installation](#installation) · [The new AI](#the-new-ai) · [New in the game](#new-in-the-game) · [Map editor](#map-editor) · [Game logs](#game-logs-off-by-default) · [Building from source](#building-from-source)
 
 The mods and the editor are in English by default. Polish is included: set `Language = pl` under `[Mods]` in `bin\s2mods\s2mods.ini`. The game itself is in Polish on the pictures below; it keeps the language of your copy.
 
@@ -126,6 +126,28 @@ The mission text and the goals appear in the game on a scroll:
 ![Mission text in the game](docs/images/own_goals.jpg)
 
 How to use it: [editor/README.txt](editor/README.txt). Maps with countries are played as a free game in single player, not in network games.
+
+## Game logs (off by default)
+
+The mods can record your games. This is **off** unless you turn it on, and the mods **send nothing**: the files stay on your computer until you share them yourself.
+
+To turn it on, set this in `bin\s2mods\s2mods.ini` and restart the game:
+
+```ini
+[Logs]
+Enabled = 1
+```
+
+Each game then writes two text files to `bin\s2mods\ai_logs`:
+
+| File | Content |
+|---|---|
+| `ai_*.txt` | what every player owns and builds during the game, and what the computer players fail at |
+| `commands_*.txt` | date and time, map size, the orders given in the game, and your mouse clicks in it |
+
+**What for?** Games of good players show where the new AI is weak and help to improve it. If you want to help, close the game, run `bin\s2mods\PACK_LOGS.bat` and attach the ZIP it makes to an [issue](../../issues). The ZIP also contains `s2mods.log` and your `s2mods.ini`. Issues are public, so look at the files first. To delete the logs, delete the folder `ai_logs`.
+
+Recording changes nothing in the game, so in a network game each player decides alone.
 
 ## Network games
 
