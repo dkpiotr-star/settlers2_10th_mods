@@ -8,7 +8,7 @@ The newest version, built by GitHub from the sources on this page ([all versions
 
 ![A lookout tower with the order "defence"](docs/images/tower_defence.jpg)
 
-- [Requirements](#requirements) · [Installation](#installation) · [The new AI](#the-new-ai) · [New in the game](#new-in-the-game) · [Map editor](#map-editor) · [Game logs](#game-logs-off-by-default) · [Building from source](#building-from-source)
+- [Requirements](#requirements) · [Installation](#installation) · [The new AI](#the-new-ai) · [New in the game](#new-in-the-game) · [Map editor](#map-editor) · [Game logs](#game-logs-off-by-default) · [Building from source](#building-from-source) · [Contact](#contact-and-contributing)
 
 The mods and the editor are in English by default. Polish is included: set `Language = pl` under `[Mods]` in `bin\s2mods\s2mods.ini`. The game itself is in Polish on the pictures below; it keeps the language of your copy.
 
@@ -188,6 +188,11 @@ python tools/build.py C:\w64devkit
 The package is then in `dist`. With names at the end, such as `tower bridge`, only these mods are built, into `build`.
 
 For a new version change the number in `mods/src/loader.c` and `mods/src/command_log.c` (the build stops if they differ) and describe it in `mods/text/README.txt`. Run `python tools/check.py` before every push. Pushing a tag with that number, such as `v1.7.0`, makes GitHub build and publish the release (`.github/workflows/release.yml`).
+
+## Contact and contributing
+
+- **A bug, an idea or a question:** open an [issue](../../issues). For a bug, say which version of the mods you have, what you did, and attach `bin\s2mods\s2mods.log`. Issues are public, so look at the file first.
+- **You want to change something yourself:** fork this repository, make the change and open a [pull request](../../pulls). For a bigger change open an issue first, so that nobody works in vain. Please do not add files of the game or of other patches.
 
 ## License
 
