@@ -1,4 +1,4 @@
-# S2 mods
+# Settlers 2 10th Anniversary mods + extended editor + Better AI
 
 Mods, a new computer opponent and an extended map editor for **The Settlers II 10th Anniversary – Vikings**.
 
