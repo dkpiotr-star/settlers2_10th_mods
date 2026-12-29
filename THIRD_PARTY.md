@@ -20,4 +20,5 @@ The pictures in `docs/images` show the running game with the mods.
 
 - [Community Patch](https://github.com/S2-modders/Settlers-DNG-Patches) (zocker_160 / S2-modders, GPL-3.0; widescreen zoom and lobby): the loader passes on to it when it is there as `bin\d3d9_community.dll`. Tested with 2.3.
 - [K. Rebalance Patch 1.2.0](https://www.moddb.com/games/the-settlers-ii-10th-anniversary): the mods were made and tested with it.
+- [Community Pack](https://github.com/martinconstam/Settlers2-10th-CommunityPack) (gitlgn, martinconstam, GPL-3.0; based on the Community Patch): optional, not tested with the mods.
 - [Widescreen Fix](https://www.moddb.com/games/the-settlers-ii-10th-anniversary/downloads/widescreen-fix/) (zocker_160) with Fog Fix, an installer by KonradAr.

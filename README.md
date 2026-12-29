@@ -18,11 +18,13 @@ The mods and the editor are in English by default. Polish is included: set `Lang
 |---|---|---|
 | **The Settlers II 10th Anniversary** with the add-on **Vikings** | build 11758, Gold Edition | your own copy; this project contains no files of the game |
 | **Community Patch** (widescreen zoom, lobby) | tested with 2.3 | [S2-modders/Settlers-DNG-Patches](https://github.com/S2-modders/Settlers-DNG-Patches), [releases](https://github.com/S2-modders/Settlers-DNG-Patches/releases) |
-| **Widescreen Fix with Fog Fix** | tested with 1.11 | the same [GitHub project](https://github.com/S2-modders/Settlers-DNG-Patches); its installer is on [ModDB](https://www.moddb.com/games/the-settlers-ii-10th-anniversary/downloads/widescreen-fix/) |
+| **Widescreen Fix with Fog Fix** | tested with 1.11 | GitHub: [release 1.11](https://github.com/S2-modders/Settlers-DNG-Patches/releases/tag/1.11); the installer with the Fog Fix is on [ModDB](https://www.moddb.com/games/the-settlers-ii-10th-anniversary/downloads/widescreen-fix/) |
 | **K. Rebalance Patch** | tested with 1.2.0 | [ModDB](https://www.moddb.com/games/the-settlers-ii-10th-anniversary) |
 | **Python**, only for the setup | 3.9 or newer | [python.org](https://www.python.org/downloads/), tick "Add python.exe to PATH" |
 
 The mods can start without the three patches, but they were made and tested together with them. In a network game everybody needs the same patches.
+
+**Community Pack (optional, not tested with these mods).** The [Settlers II Community Pack](https://github.com/martinconstam/Settlers2-10th-CommunityPack) adds sharper textures, better shadows, water and light, and a larger interface. It is a separate project that is installed on top of the Community Patch 2.3; ready ZIPs are on the [page it comes from](https://github.com/gitlgn/Settlers2-10th-CommunityPack/releases). It is made for the base game (`S2DNG.exe`, 11757), so part of it may not work with Vikings. If you try it, install it **before** these mods, because it replaces `bin\d3d9.dll`, and set `Scale = 1.0` under `[UI]` in `bin\d3d9.ini`, because our windows were never tried with a scaled interface.
 
 ### Which version of the game
 
