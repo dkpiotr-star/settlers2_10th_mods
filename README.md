@@ -2,6 +2,8 @@
 
 Mods, a new computer opponent and an extended map editor for **The Settlers II 10th Anniversary – Vikings**.
 
+> **This is a fan project.** It is free and made by players for players, to bring new features and improvements to a game from 2006 that we still love to play. It is not made, supported or approved by Ubisoft. It contains no files of the game, so you need your own copy.
+
 ## [⬇ Download S2_mods.zip](https://github.com/dkpiotr-star/settlers2_10th_mods/releases/latest/download/S2_mods.zip)
 
 The newest version, built by GitHub from the sources on this page ([all versions](https://github.com/dkpiotr-star/settlers2_10th_mods/releases)). Then see [Installation](#installation). You need [build 11758, Gold Edition](#which-version-of-the-game).
@@ -196,4 +198,4 @@ For a new version change the number in `mods/src/loader.c` and `mods/src/command
 
 ## License
 
-GPL-3.0-or-later, see [LICENSE](LICENSE). Other people's work is listed in [THIRD_PARTY.md](THIRD_PARTY.md). The Settlers is a trademark of Ubisoft; this is an unofficial fan project and holds no program or data files of the game.
+GPL-3.0-or-later, see [LICENSE](LICENSE). Other people's work is listed in [THIRD_PARTY.md](THIRD_PARTY.md). The Settlers is a trademark of Ubisoft. All rights to the game stay with its owners.
