@@ -1,0 +1,156 @@
+# S2 mods
+
+Mods, a new computer opponent and an extended map editor for **The Settlers II 10th Anniversary – Vikings**.
+
+![A lookout tower with the order "defence"](docs/images/tower_defence.jpg)
+
+- [Requirements](#requirements) · [Installation](#installation) · [The new AI](#the-new-ai) · [New in the game](#new-in-the-game) · [Map editor](#map-editor) · [Building from source](#building-from-source)
+
+The mods and the editor are in English by default. Polish is included: set `Language = pl` under `[Mods]` in `bin\s2mods\s2mods.ini`. The game itself is in Polish on the pictures below; it keeps the language of your copy.
+
+## Requirements
+
+| What | Version | Where |
+|---|---|---|
+| **The Settlers II 10th Anniversary** with the add-on **Vikings** | build 11758, Gold Edition | your own copy; this project contains no files of the game |
+| **Community Patch** (widescreen zoom, lobby) | tested with 2.3 | [S2-modders/Settlers-DNG-Patches](https://github.com/S2-modders/Settlers-DNG-Patches), [releases](https://github.com/S2-modders/Settlers-DNG-Patches/releases) |
+| **Widescreen Fix with Fog Fix** | tested with 1.11 | the same [GitHub project](https://github.com/S2-modders/Settlers-DNG-Patches); its installer is on [ModDB](https://www.moddb.com/games/the-settlers-ii-10th-anniversary/downloads/widescreen-fix/) |
+| **K. Rebalance Patch** | tested with 1.2.0 | [ModDB](https://www.moddb.com/games/the-settlers-ii-10th-anniversary) |
+| **Python**, only for the setup | 3.9 or newer | [python.org](https://www.python.org/downloads/), tick "Add python.exe to PATH" |
+
+The mods can start without the three patches, but they were made and tested together with them. In a network game everybody needs the same patches.
+
+### Which version of the game
+
+The mods change the running game in memory, at exact places in its code. They fit one program only:
+
+| `bin\S2DNG_addon.exe` | Works? |
+|---|---|
+| **11758, Gold Edition**: 3,084,288 bytes, SHA-256 `091944faf932c30825fb4920d71247c427e75a497ce01fe2540ad8595f655ef9` | **yes** (the Community Patch names the same file as its supported Vikings version) |
+| 11758 from a disc release with copy protection, for example 3,252,224 bytes | no, its code lies at other addresses |
+| the base game without Vikings (`S2DNG.exe`, 11757), such as the one on GOG | no |
+
+"Version 11758" in the menu is not enough, because the disc release shows it too. `SETUP.bat` checks your file and tells you. To check it yourself, open PowerShell in the game folder:
+
+```powershell
+Get-FileHash bin\S2DNG_addon.exe
+```
+
+With another version nothing breaks: the mods notice it and stay off. We cannot give you the exe, since it belongs to Ubisoft.
+
+## Installation
+
+1. Install the game, the add-on and its official patch, then the patches from the table above. These mods come **last**.
+2. Close the game and back up its `bin` folder.
+3. If `bin` has a `d3d9.dll` (Community Patch), rename it to `d3d9_community.dll`. The mods load it.
+4. Download `S2_mods_<version>.zip` from the [Releases](../../releases) page and extract it into the main game folder, the one with `bin` and `data`.
+5. Run `SETUP.bat` there once. In about a minute it makes the new pictures, the 4th opponent and the editor from your own game files.
+6. Play as usual. `EDITOR.bat` starts the editor.
+
+`bin\s2mods\s2mods.log` must say "Vikings 11758 (Gold) found, hooks installed". No file of the game is changed. If you install a patch again later, it may replace `d3d9.dll`: repeat steps 3 and 4.
+
+## The new AI
+
+![The opponents in the menu, the strongest with three gold stars](docs/images/opponents.jpg)
+
+The 4th opponent, with **three gold stars** and its own commander, is a new AI. Opponents 1 to 3 stay as they were. It gets **no bonus goods or soldiers** and plays by the same rules as you; it only decides better.
+
+**Economy**
+- goes for gold, coal and iron early and looks for new ore before the old is used up
+- puts farms on fertile soil and builds only where a road can reach a warehouse
+- builds at most 4 sawmills and lets mints, mines and breweries rest while their stock is full
+- spreads over the free land instead of packing everything around the headquarters
+
+**War**
+- trains generals in one place behind the front, then sends them to the border
+- keeps the guard buildings near an enemy manned and leaves those inland empty
+- attacks with a large group from several buildings at once instead of two or three men
+- chooses targets its soldiers can really reach, takes forts that stand almost empty and goes after players who have become weak
+- prefers the building whose land an enemy catapult stands on, and connects what it captured by road
+- places catapults where they reach the most enemy buildings, and builds lookout towers for defence
+
+**How good is it?** It is made of rules whose numbers were tuned in many automatic games, computer against computer. It is not a neural network. In a series of 4-hour test games an earlier version did better than the original AI in 11 of 12 games on maps it had not been tuned on, and in 6 of 12 on the maps used for tuning. The present rules fight in a new way and were about as strong as the older ones in direct games. Known weakness: in a cramped country it runs out of room for farms, then its mines lack food and its army stays small.
+
+## New in the game
+
+### Lookout tower with three orders
+
+Click on a tower and choose. The buildings it has an effect on are marked on the map.
+
+| Defence | Guiding catapults | Scouting |
+|---|---|---|
+| Your soldiers in its range have one more life on your own land. | Your catapults in its range hit far more often. | Shows how many enemy soldiers of which rank are in the buildings around. |
+| ![Defence](docs/images/tower_defence.jpg) | ![Guiding catapults](docs/images/tower_catapults.jpg) | ![Scouting](docs/images/tower_scouting.jpg) |
+
+### Bridges
+
+Drawn like a waterway, from a flag at the water to a flag on the other shore. Goods, settlers and soldiers cross, boats still pass below. A bridge costs 4 boards for every field of water.
+
+![A bridge](docs/images/bridge.jpg)
+
+### Traffic, warehouses and tool orders
+
+Key **R** colors the roads: blue is hardly used, green normal, red overloaded. Key **5** gathers goods and soldiers in chosen warehouses or sends them away. Key **8** orders tools: your locksmith works only while there is an order.
+
+![Traffic view, warehouses and tool orders](docs/images/traffic.jpg)
+
+### Economy, statistics and garrisons
+
+Key **6** tells which workshops wait, for what, and what helps. Key **9** shows production, army and building times. Key **1** evacuates or mans military buildings and moves their gold.
+
+![Economy, statistics and garrisons](docs/images/economy.jpg)
+
+### Production limits, stock and priorities
+
+Key **2** stops workshops when there is enough of a good. Key **7** shows all goods with their trend. Key **4** switches between building, production and training with one click.
+
+![Production limits and stock](docs/images/stock.jpg)
+![Priorities](docs/images/priorities.jpg)
+
+### And more
+
+Game speed up to x5, flags set along new roads (key **3**), an urgent mark for a building site, a preview of what a building place offers (key **0**), remembered camera places, fish that slowly grow back, unloading of workshops and catapults, and a battle report with charts and a film of the map at the end of a game.
+
+All keys and rules: [README.txt](mods/text/README.txt). Every mod can be switched off in `s2mods.ini`.
+
+## Map editor
+
+`EDITOR.bat` starts Editor+: the game's own editor with buildings, roads, ready countries, undo, start goods and victory goals.
+
+| Players, soldiers and goods | Goals and victory |
+|---|---|
+| ![Players window](docs/images/editor_players.png) | ![Goals window](docs/images/editor_goals.png) |
+
+The mission text and the goals appear in the game on a scroll:
+
+![Mission text in the game](docs/images/own_goals.jpg)
+
+How to use it: [editor/README.txt](editor/README.txt). Maps with countries are played as a free game in single player, not in network games.
+
+## Network games
+
+Everybody needs the same version of the game, the same patches and the same version and settings of these mods. A check code at the start of a game with computer players must be the same on every computer. Network games have hardly been tested, so play a short one first and save often.
+
+## Building from source
+
+| Folder | Content |
+|---|---|
+| `mods/src` | the loader (`loader.c` becomes `d3d9.dll`) and one `.c` file per mod |
+| `mods/text` | settings, descriptions and `.bat` files of the package |
+| `editor/src` | Editor+ |
+| `looks` | scripts that make the pictures, models and the editor's exe from the player's game (`setup.py` runs them) |
+| `tools` | `build.py` builds the package, `check.py` looks for things that must not be published |
+
+Unpack the **x86** version of [w64devkit](https://github.com/skeeto/w64devkit/releases), then:
+
+```
+python tools/build.py C:\w64devkit
+```
+
+The package is then in `dist`. With names at the end, such as `tower bridge`, only these mods are built, into `build`.
+
+For a new version change the number in `mods/src/loader.c` and `mods/src/command_log.c` (the build stops if they differ) and describe it in `mods/text/README.txt`. Run `python tools/check.py` before every push.
+
+## License
+
+GPL-3.0-or-later, see [LICENSE](LICENSE). Other people's work is listed in [THIRD_PARTY.md](THIRD_PARTY.md). The Settlers is a trademark of Ubisoft; this is an unofficial fan project and holds no program or data files of the game.
