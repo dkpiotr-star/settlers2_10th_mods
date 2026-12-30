@@ -10,9 +10,9 @@
 S2_RUNTIME
 #include "lang.h"
 
-#define CMD_SHARE  0x00020025                           // good, number of the user in the list, share 0..1
-#define CMD_ORDER  0x00020027                           // carriers: from place, to place
-#define CMD_ORDER_RESET 0x00020028
+#define CMD_SHARE  CMD_NO(0x25)                           // good, number of the user in the list, share 0..1
+#define CMD_ORDER  CMD_NO(0x27)                           // carriers: from place, to place
+#define CMD_ORDER_RESET CMD_NO(0x28)
 #define SHARES(pl) ((pl) + 0xC4)
 #define ORDER(pl)  ((pl) + 0xAC)                        // +0x0C..+0x10: { vtable, good, place } of 12 bytes
 #define SHARE_OF(pl, good) (((u8* (THISCALL*)(u8*, u32))0x00458420)(SHARES(pl), (good)))    // +0x10..+0x14: users of 20 bytes, share at +4, kind of building at +0xC
@@ -135,7 +135,7 @@ static void __cdecl frame(void) {
     g_next = GetTickCount() + 400; u8* pl = player(); if (!pl) return;
     g_orderN = order(pl, g_order); g_active = -1;
     for (int s = 0; s < SETS; s++) if ((s != MINE || g_have) && fits(pl, s)) { g_active = s; break; }
-    if (g_test && AT(GAME(), 0x70, float) > 1.0f) {     // for tests: these sets one after the other (321 = first 1, then 2, then 3)
+    if (g_test && AT(GAME(), GAME_SECONDS, float) > 1.0f) {     // for tests: these sets one after the other (321 = first 1, then 2, then 3)
         char t[300]; int at, n = wsprintfA(t, "in use %d; shares", g_active); for (int i = 0; i < SHARE_N; i++) { float* f = share(pl, i, &at); n += wsprintfA(t + n, " %d", f ? (int)(*f * 100 + 0.5f) : -1); }
         n += wsprintfA(t + n, "; %d goods at %d %d %d..%d, order", g_orderN, g_place[0], g_place[1], g_place[2], g_place[g_orderN - 1]); for (int i = 0; i < 9 && i < g_orderN; i++) n += wsprintfA(t + n, " %X", g_order[i]);
         g_host->log("presets", t); use(g_test % 10); g_test /= 10;

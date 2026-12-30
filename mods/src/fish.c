@@ -169,7 +169,7 @@ STUB("emptyStub", "0x0053888B", "0x0053888B"); STUB("emptyStub2", "0x00538813", 
 extern void emptyStub(void); extern void emptyStub2(void);
 
 static void grow(void) {
-    u8* game = GAME(); u8* map = AT(game, 0x34, u8*); int* res = map ? AT(AT(map, 0x30, u8*), 0x14, int*) : NULL; u32 n = (u32)(MAP_W * MAP_H), step = AT(game, 0x80, u32); float len = STEP_TIME;
+    u8* game = GAME(); u8* map = AT(game, 0x34, u8*); int* res = map ? AT(AT(map, 0x30, u8*), 0x14, int*) : NULL; u32 n = (u32)(MAP_W * MAP_H), step = AT(game, GAME_TICK, u32); float len = STEP_TIME;
     if (!res || !n || n > 400000 || !(len > 0.001f)) return;
     u32 round = (u32)((float)g_seconds / len); if (round < 1) round = 1;        // steps until every field had its turn
     u32 s = step % round, a = 0, b = 0;                 // this step's part of the fields: from s*n/round to (s+1)*n/round, without 64-bit numbers
@@ -190,14 +190,14 @@ static void grow(void) {
 static void report(void) {                              // for measuring: what is in the water
     int n = MAP_W * MAP_H, fish = 0, fields = 0, empty = 0, huts = 0; const int* res = AT(AT(AT(GAME(), 0x34, u8*), 0x30, u8*), 0x14, int*); u8* w = AT(GAME(), GAME_WORLD, u8*); char t[200];
     for (int i = 0; i < n; i++) { if ((u32)res[2 * i + 1] == G_FISH) { fish += res[2 * i]; fields++; } else empty += res[2 * i] == EMPTIED; }
-    int c = wsprintfA(t, "%d min: %d fish on %d fields, %d empty, %d grown; huts:", (int)(AT(GAME(), 0x70, float) / 60), fish, fields, empty, g_grown);
+    int c = wsprintfA(t, "%d min: %d fish on %d fields, %d empty, %d grown; huts:", (int)(AT(GAME(), GAME_SECONDS, float) / 60), fish, fields, empty, g_grown);
     for (u8** b = AT(w, 8, u8**); b != AT(w, 0xC, u8**); b++) if (AT(AT(*b, B_TYPE, u8*), TYPE_ID, u32) == T_FISHER && AT(*b, B_WORK_A, float) <= 0 && AT(*b, B_WORK_B, float) <= 0 && huts++ < 16) { readFish(*b); c += wsprintfA(t + c, " %d", g_total); }
     g_host->log("fish", t);
 }
 static void THISCALL stepHook(u8* self) {
     ((void (THISCALL*)(u8*))0x005D2890)(self);
     grow();
-    if (g_log) { static int last; int m = (int)(AT(GAME(), 0x70, float) / 60) / g_log; if (m != last) { last = m; report(); } }
+    if (g_log) { static int last; int m = (int)(AT(GAME(), GAME_SECONDS, float) / 60) / g_log; if (m != last) { last = m; report(); } }
 }
 static int writeRule(void) {
     u8 c[8] = { 0xE9, 0, 0, 0, 0, 0x90, 0x90, 0x90 }, d[5] = { 0xE8 };

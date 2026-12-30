@@ -12,7 +12,7 @@ S2_RUNTIME
 #include "lang.h"
 
 #define CMD_VTABLE  0x00662FC8
-#define CMD_COINS   0x0002000C
+#define CMD_COINS   CMD_NO(0x0C)
 #define MARK        0x5A5B0000u                         // in the upper half of the building number; garrison_panel uses 5A5A
 #define CONNECTED(a, b) (((int (THISCALL*)(u8*, u8*, u8*, int))0x0052F070)(AT(GAME(), 0x50, u8*), (a), (b), 1) & 0xFF)
 #define REF(p)      (((u8* (THISCALL*)(u8*))0x005FE240)(p))

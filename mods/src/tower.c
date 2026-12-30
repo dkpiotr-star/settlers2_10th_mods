@@ -29,11 +29,11 @@ S2_RUNTIME
 #define BOARDS     4
 #define STONES     4
 #define CMD_VTABLE 0x00662FC8
-#define CMD_COINS  0x0002000C
+#define CMD_COINS  CMD_NO(0x0C)
 #define MARK       0x5A5C0000u                          // in the upper half of the building number; 5A5A and 5A5B are taken
 #define MAP_W      (*(int*)0x006C0BF0)
 #define MAP_H      (*(int*)0x006C0BF4)
-#define NOW()      AT(GAME(), 0x70, float)
+#define NOW()      AT(GAME(), GAME_SECONDS, float)
 #define DISTANCE(a, b) (((int (THISCALL*)(const int*, const int*))0x00539150)((a), (b)))
 #define STEP(p, dir)   (((void (THISCALL*)(int*, int, int, int))0x00539240)((p), (dir), 1, 0))
 #define IS_ENEMY(p, q) (((int (THISCALL*)(u8*, u8*))0x00454A00)((p), (q)) & 0xFF)
@@ -154,7 +154,7 @@ static void THISCALL refund(u8* w, u8* b) {                                // wh
 }
 
 // ---- building ----
-static int THISCALL mayBuild(u8* self, u32 type, const int* at, u8* pl, int a, int b, int c) {          // when a building command is carried out, on every computer alike
+static int THISCALL mayBuild(u8* self, u32 type, const int* at, u8* pl, int a MORE(int b, int c)) {          // when a building command is carried out, on every computer alike
     if (type == T_TOWER) {
         int d; if (closest(AT(GAME(), GAME_WORLD, u8*), pl, at, NULL, 0, &d) && d < APART) {
             WCHAR t[120]; note("tower refused: %d fields from the next", d, 0, 0);
@@ -162,20 +162,20 @@ static int THISCALL mayBuild(u8* self, u32 type, const int* at, u8* pl, int a, i
             return 0;
         }
     }
-    return ((int (THISCALL*)(u8*, u32, const int*, u8*, int, int, int))0x00468CF0)(self, type, at, pl, a, b, c);
+    return ((int (THISCALL*)(u8*, u32, const int*, u8*, int MORE(int, int)))0x00468CF0)(self, type, at, pl, a MORE(b, c));
 }
 static void price(void) {                                                  // the game has read its tables: other cost, no wider view
     static const u32 id = T_TOWER; u8* t = TYPE_BY_ID(&id); if (!t || AT(t, TYPE_ID, u32) != T_TOWER || AT(t, 0x70, u32) != G_BOARDS) return;
     int n = ((int (THISCALL*)(u8*))0x0043D110)(t + 0x98); u32* first = &AT(t, 0x98 + 8, u32); if (n != 1 || (first[0] != G_BOARDS && first[0] != G_STONE)) return;
     if (first[0] == G_STONE && AT(t, 0x74, int) == BOARDS) return;
-    note("cost was %d + %d, view %d", AT(t, 0x74, int), first[1], AT(t, 0x10C, int));
-    AT(t, 0x74, int) = BOARDS; first[0] = G_STONE; first[1] = STONES; AT(t, 0x10C, int) = 0;
+    note("cost was %d + %d, view %d", AT(t, 0x74, int), first[1], AT(t, TYPE_VIEW, int));
+    AT(t, 0x74, int) = BOARDS; first[0] = G_STONE; first[1] = STONES; AT(t, TYPE_VIEW, int) = 0;
 }
 
 // ---- saved games ----
 // The game saves a building's military numbers (order, ready, hits) only for real forts. A tower's go into the upper bits of
 // another number that is saved for every building: a counter from 0 to 100 at +0x40C. In old saves these bits are 0.
-#define B_COUNTER  0x40C
+#define B_COUNTER  O(0x40C, 0x408)
 static void THISCALL saveBuilding(u8* b, void* stream) {
     int tower = isTower(b), n = AT(b, B_COUNTER, int);
     if (tower) AT(b, B_COUNTER, u32) = (u32)(n & 0xFF) | (u32)(T_ORDER(b) & 3) << 8 | (u32)(T_HITS(b) & 3) << 10 | (u32)(T_READY(b) > 0 ? (int)T_READY(b) : 0) << 12;

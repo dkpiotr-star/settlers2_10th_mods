@@ -6,7 +6,7 @@
 S2_RUNTIME
 
 #define CMD_VTABLE     0x00662FC8
-#define CMD_TOGGLE_OUT 0x00020010
+#define CMD_TOGGLE_OUT CMD_NO(0x10)
 #define REAR_DISTANCE  24                // the computer player's own limit in this build
 
 typedef struct { u32 vtable, type, senderId, slot, idLo, idHi; } Command;       // as the building window sends it

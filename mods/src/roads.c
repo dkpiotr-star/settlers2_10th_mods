@@ -9,14 +9,14 @@ S2_RUNTIME
 #include "lang.h"
 
 #define CMD_VTABLE_POS 0x00662F74
-#define CMD_FLAG       0x00020004
-#define CMD_START      0x00020006
-#define CMD_CANCEL     0x00020007
-#define CMD_TO         0x00020008
+#define CMD_FLAG       CMD_NO(0x04)
+#define CMD_START      CMD_NO(0x06)
+#define CMD_CANCEL     CMD_NO(0x07)
+#define CMD_TO         CMD_NO(0x08)
 #define MAP_W          (*(int*)0x006C0BF0)
 #define MAP_H          (*(int*)0x006C0BF4)
 #define STREETS()      AT(GAME(), 0x50, u8*)
-#define FLAG_ALLOWED(at, pl) (((int (THISCALL*)(u8*, int*, u8*, int))0x00468720)(AT(GAME(), 0x24, u8*), (at), (pl), 0) & 0xFF)
+#define FLAG_ALLOWED(at, pl) (((int (THISCALL*)(u8*, int*, u8* MORE(int)))0x00468720)(AT(GAME(), 0x24, u8*), (at), (pl) MORE(0)) & 0xFF)
 #define MAX_FIELDS     400000
 typedef struct { u32 vtable, type, senderId, slot; int x, y; } PosCommand;
 

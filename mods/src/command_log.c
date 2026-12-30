@@ -7,13 +7,13 @@
 #include "command_names.h"
 S2_RUNTIME
 
-#define PACKAGE "1.7.0"
+#define PACKAGE "1.8.0"
 static const S2Host* g_host;
 static HANDLE g_file = INVALID_HANDLE_VALUE;
 static DWORD g_start, g_bytes;
 static int g_clicks, g_down[2], g_perGame; static u8* g_lastWorld;
 #define AI_OF(i) (AT(AT(GAME(), 0x58, u8*), AI_PLAYERS + (i) * 4, u8*))
-enum { AI_PLAYERS = 0x10, GAME_TURN = 0x70 };
+enum { AI_PLAYERS = 0x10, GAME_TURN = GAME_SECONDS };
 #define LIMIT (20u * 1024 * 1024)
 
 static int stamp(char* b) {                                // milliseconds since the start of the file, then seconds of the game
@@ -47,6 +47,9 @@ static void __cdecl command(const u8* cmd) {
         !ReadProcessMemory(GetCurrentProcess(), cmd, c, 24, &got)) return;
     u32 type = c[1];
     if (type == 0x20001) return;                                     // end of a turn: far too many
+#ifdef S2_BASE                                             // the base game numbers its commands in another way and has six more, 0x2000F to 0x20014
+    u32 k = type - 0x20000; if (k == 0x2F) type = 0x20019; else if (k == 0x30) type = 0x2002B; else if (k >= 0x0F && k <= 0x30) type = k < 0x15 ? 0 : k < 0x1F ? type - 6 : type - 5;
+#endif
     const char* name = type > 0x20000 && type - 0x20001 < sizeof(NAMES) / sizeof(NAMES[0]) ? NAMES[type - 0x20001] : "?";
     n = stamp(b); n += wsprintfA(b + n, "  0x%05X %-42s slot %d  args", type, name, (int)c[3]);
     for (int i = 4; i < 12; i++) n += wsprintfA(b + n, " %08X", c[i]);

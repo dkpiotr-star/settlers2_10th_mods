@@ -11,10 +11,10 @@ S2_RUNTIME
 #include "lang.h"
 
 #define CMD_VTABLE     0x00662FC8
-#define CMD_PRODUCTION 0x0002000B
+#define CMD_PRODUCTION CMD_NO(0x0B)
 #define B_RUNNING      0x260
 #define PLAYER_STOCK   0x114
-#define SECONDS()      AT(GAME(), 0x70, float)
+#define SECONDS()      AT(GAME(), GAME_SECONDS, float)
 #define IN_STOCK(p, g) (((int (THISCALL*)(u8*, const u32*))0x004621E0)((p) + PLAYER_STOCK, (g)))
 #define MAX_HELD       400
 enum { A_SWITCH = 10, A_LOW, A_HIGH };

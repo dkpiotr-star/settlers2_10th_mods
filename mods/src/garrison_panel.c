@@ -14,8 +14,8 @@ S2_RUNTIME
 #include "endgame.h"
 
 #define CMD_VTABLE    0x00662FC8
-#define CMD_COINS     0x0002000C
-#define CMD_MOVE_OUT  0x00020010
+#define CMD_COINS     CMD_NO(0x0C)
+#define CMD_MOVE_OUT  CMD_NO(0x10)
 #define MARK          0x5A5A0000u        // in the upper half of the building number: "unload" (real numbers have 0 there)
 #define MAX_ROWS      400
 #define PAGE_ROWS     8
@@ -460,15 +460,15 @@ static void __cdecl draw(IDirect3DDevice9* dev, int sw, int sh) {
 // ---- actions, between two frames ----
 // the same steps as the game's own "next military building" key ('.'): move the camera there and open the window
 static void showBuilding(u8* b) {
-    u8* gui = ((u8* (*)(void))0x0047C4E0)(); u8* screen = gui ? AT(gui, 0xCC, u8*) : NULL; u8* view = AT(GAME(), GAME_VIEW, u8*);
+    u8* gui = ((u8* (*)(void))0x0047C4E0)(); u8* screen = gui ? AT(gui, GUI_SCREEN, u8*) : NULL; u8* view = AT(GAME(), GAME_VIEW, u8*);
     if (!screen || !view) return;
     int* pos = &AT(b, B_POS, int);
     ((void (THISCALL*)(u8*))0x005A4E20)(view);
     ((void (THISCALL*)(u8*, u8*))0x005A4F60)(view, b);
     ((void (THISCALL*)(u8*))0x0047A760)(gui);
-    ((void (THISCALL*)(u8*))0x00615E30)(screen + 0x3170);
-    ((void (THISCALL*)(u8*, int*))0x006182F0)(screen + 0x3170, pos);
-    ((void (THISCALL*)(u8*, int*))0x00614710)(screen + 0x2FE0, pos);
+    ((void (THISCALL*)(u8*))0x00615E30)(screen + SCREEN_CAMERA);
+    ((void (THISCALL*)(u8*, int*))0x006182F0)(screen + SCREEN_CAMERA, pos);
+    ((void (THISCALL*)(u8*, int*))0x00614710)(screen + SCREEN_SELECT, pos);
     ((void (THISCALL*)(u8*, int, u8*))0x0047ACD0)(gui, 0x17, screen);
 }
 

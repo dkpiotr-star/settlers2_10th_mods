@@ -6,8 +6,8 @@
 #pragma once
 static int g_langSet = -1, g_langKnown;                 // -1: as the game
 static void langInit(const S2Host* host) {
-    static const u8 code[] = { 0xA1, 0xAC, 0x4A, 0x6C, 0x00, 0x85, 0xC0, 0x75, 0x3B }; WCHAR v[8];     // the game's own look at the object with its language
-    g_langKnown = host->sameBytes(0x004FDB86, (const char*)code, sizeof(code));
+    WCHAR v[8];                                         // below: the game's own look at the object with its language
+    g_langKnown = host->sameBytes(0x004FDB86, "\xA1\xAC\x4A\x6C\x00\x85\xC0\x75\x3B", 9);
     GetPrivateProfileStringW(L"Mods", L"Language", L"en", v, 8, host->ini);
     g_langSet = lstrcmpiW(v, L"pl") == 0 ? 1 : lstrcmpiW(v, L"en") == 0 ? 0 : -1;
 }

@@ -12,8 +12,8 @@ S2_RUNTIME
 
 #define IN_DEPOT(b, g) (((int (THISCALL*)(u8*, const u32*))0x004621E0)((b) + B_DEPOT_STOCK, &(u32){ (g) }))
 static int KEEPS(u8* b, u32 g) {                         // 0 as usual, 1 takes no more, 2 has it carried away; read as the game's own window does
-    if (!(((int (THISCALL*)(u8*, const u32*))0x005EB910)(b + 0x3E4, &g) & 0xFF)) return 0;
-    u8* e = ((u8* (THISCALL*)(u8*, const u32*))0x005EB940)(b + 0x3E4, &g); return e[5] ? 2 : e[4] ? 1 : 0;
+    if (!(((int (THISCALL*)(u8*, const u32*))0x005EB910)(b + O(0x3E4, 0x3E0), &g) & 0xFF)) return 0;
+    u8* e = ((u8* (THISCALL*)(u8*, const u32*))0x005EB940)(b + O(0x3E4, 0x3E0), &g); return e[5] ? 2 : e[4] ? 1 : 0;
 }
 enum { KINDS = GOODS + 5, STORES = 40, ROWS = 5, WAITS = 1024, A_PAGE = 10, A_TILE, A_GO };
 static const u32 RANK[5] = { 0x15E86843, 0xBA0E7F83, 0x466C6C23, 0x906014F3, 0x559DDEA3 };
@@ -38,10 +38,10 @@ static int keeps(const Store* s, int kind) { int i = waiting(s->lo, kind); retur
 
 static void set(const Store* s, int kind, int want) {    // each order goes one step on: usual, takes no more, carried away, usual
     u8 *b = building(s), *n = NET(); int i = waiting(s->lo, kind), steps = (want - keeps(s, kind) + 3) % 3; if (!b || !steps || (i < 0 && g_waits == WAITS)) return;
-    struct { u32 v, type, sender, slot, lo, hi, good; } c = { 0x00662FE4, 0x20020, NET_SENDER_ID(n), NET_SLOT(n), s->lo, s->hi, idOf(kind) };
+    struct { u32 v, type, sender, slot, lo, hi, good; } c = { 0x00662FE4, CMD_NO(0x20), NET_SENDER_ID(n), NET_SLOT(n), s->lo, s->hi, idOf(kind) };
     for (int k = 0; k < steps; k++) NET_SEND(n, &c);
     if (i < 0) { i = g_waits++; g_wait[i].lo = s->lo; g_wait[i].kind = kind; }
-    g_wait[i].want = want; g_wait[i].at = AT(GAME(), 0x70, float); g_wait[i].tick = GetTickCount();
+    g_wait[i].want = want; g_wait[i].at = AT(GAME(), GAME_SECONDS, float); g_wait[i].tick = GetTickCount();
     if (g_log) { char t[120]; wsprintfA(t, "order: store %X, %S, %d steps to %d", s->lo, idOf(kind) ? (kind < GOODS ? GOOD[kind].name[0] : RANK_NAME[0][kind - GOODS]) : L"", steps, want); g_host->log("stores", t); }
 }
 static int homeAt(int k, u32 lo) { for (int i = 0; i < g_home[k].n; i++) if (g_home[k].lo[i] == lo) return i; return -1; }
@@ -98,7 +98,7 @@ static void recruits(void) {
     }
 }
 static void look(u8* w, u8* pl) {
-    int harbors = 0, houses = 0, had = g_n; float now = AT(GAME(), 0x70, float); g_n = 0;
+    int harbors = 0, houses = 0, had = g_n; float now = AT(GAME(), GAME_SECONDS, float); g_n = 0;
     for (int i = g_waits - 1; i >= 0; i--) { UniqueId id = { 0, 0, g_wait[i].lo, 0 }; u8* b = NULL; for (int k = 0; k < had; k++) if (g_old[k].lo == id.lo) { id.hi = g_old[k].hi; b = FIND_BUILDING(w, &id); }
         float past = now - g_wait[i].at; DWORD real = GetTickCount() - g_wait[i].tick; if (!b || past < 0 || (past > 1.0f && real > 700 && (KEEPS(b, idOf(g_wait[i].kind)) == g_wait[i].want || past > 10.0f))) g_wait[i] = g_wait[--g_waits]; }
     for (int pass = 0; pass < 2; pass++) for (u8** q = AT(w, 0x08, u8**); q != AT(w, 0x0C, u8**) && g_n < STORES; q++) {       // the headquarters first
@@ -110,8 +110,8 @@ static void look(u8* w, u8* pl) {
     homes(had); recruits(); memcpy(g_old, g_store, sizeof(g_store)); if (g_page * ROWS >= g_n) g_page = g_n ? (g_n - 1) / ROWS : 0;
 }
 static void go(u8* b) {                                  // only the camera: our window stays
-    u8* gui = ((u8* (*)(void))0x0047C4E0)(); u8* screen = gui ? AT(gui, 0xCC, u8*) : NULL; if (!screen) return;
-    ((void (THISCALL*)(u8*))0x00615E30)(screen + 0x3170); ((void (THISCALL*)(u8*, int*))0x006182F0)(screen + 0x3170, &AT(b, B_POS, int));
+    u8* gui = ((u8* (*)(void))0x0047C4E0)(); u8* screen = gui ? AT(gui, GUI_SCREEN, u8*) : NULL; if (!screen) return;
+    ((void (THISCALL*)(u8*))0x00615E30)(screen + SCREEN_CAMERA); ((void (THISCALL*)(u8*, int*))0x006182F0)(screen + SCREEN_CAMERA, &AT(b, B_POS, int));
     RECT rc; HWND h = pnWindow(); if (h && GetClientRect(h, &rc)) { int free_ = rc.right / 2 - P(110) - pn.s.w; if (pn.x > free_ && pn.x < rc.right / 2) pn.x = free_ > 0 ? free_ : 0; }       // the place is in the middle of the screen: do not stand on it
 }
 static u32 hash(void) { u32 h = 2166136261u ^ g_page << 4 ^ g_n << 14 ^ (u32)g_waits << 20; for (int i = 0; i < g_n; i++) for (int k = 0; k < KINDS; k++) h = (h ^ (g_store[i].have[k] << 2 | shown(&g_store[i], k))) * 16777619u; return h; }
@@ -161,7 +161,7 @@ static void test(float now);
 static void __cdecl frame(void) {
     u8* w = pnFrame(); if (w != g_world || g_player != pn.player) { g_world = w; g_player = pn.player; g_n = g_waits = g_wishes = g_news = g_page = 0; g_look = 0; g_first = 1; memset(g_home, 0, sizeof(g_home)); }
     if (!w || !AT(GAME(), 0x58, u8*)) return;
-    float now = AT(GAME(), 0x70, float); if (now < 1.0f) return;
+    float now = AT(GAME(), GAME_SECONDS, float); if (now < 1.0f) return;
     if (now >= g_look || now < g_look - 5.0f) { g_look = now + 0.5f; look(w, LOCAL_PLAYER(AT(GAME(), GAME_PLAYERS, u8*))); if (g_log) test(now); }
 }
 static void test(float now) {                            // [Stores] Log = 1: writes down soldiers and logs of each store

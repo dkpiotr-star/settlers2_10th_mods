@@ -11,9 +11,9 @@
 S2_RUNTIME
 #include "lang.h"
 
-#define CMD_ONLY   0x00020021                           // {vtable, type, sender, slot, place of the tool in the player's own list}
-#define CMD_NORMAL 0x00020023
-#define CMD_PRODUCTION 0x0002000B                       // {vtable, type, sender, slot, building}: stops or starts it, whichever it is not
+#define CMD_ONLY   CMD_NO(0x21)                           // {vtable, type, sender, slot, place of the tool in the player's own list}
+#define CMD_NORMAL CMD_NO(0x23)
+#define CMD_PRODUCTION CMD_NO(0x0B)                       // {vtable, type, sender, slot, building}: stops or starts it, whichever it is not
 #define PLAYER_ONLY 0x78                                // the place of the tool all locksmiths make now, -1: normal shares
 #define PLAYER_TOOLS 0x7C                               // that list: twelve goods
 #define B_WORKER   0xB8
@@ -112,7 +112,7 @@ static void act(int a, int arg) {
 static void __cdecl frame(void) {
     u8* w = pnFrame(); if (w != g_world || g_player != pn.player) { g_world = w; g_player = pn.player; memset(g_order, 0, sizeof(g_order)); g_smiths = g_ours = 0; g_next = g_sent = 0; }
     if (!w || !AT(GAME(), 0x58, u8*)) return;
-    float now = AT(GAME(), 0x70, float); if (now < 1.0f || (now < g_next && g_next - now < 5.0f)) return;
+    float now = AT(GAME(), GAME_SECONDS, float); if (now < 1.0f || (now < g_next && g_next - now < 5.0f)) return;
     if (g_sent > now + 10.0f) g_sent = 0;
     g_next = now + 0.5f; look(w, LOCAL_PLAYER(AT(GAME(), GAME_PLAYERS, u8*)), now);
     if (g_test) { static int given; if (!given && (g_ready || g_off) && now > 600) { given = 1; act(A_MORE, 7); act(A_MORE, 7); act(A_MORE, 10); char t[200]; int k = wsprintfA(t, "ordered 2 fishing rods and 1 rolling pin; stock"); for (int i = 0; i < COUNT; i++) k += wsprintfA(t + k, " %d", g_have[i]); g_host->log("tools", t); } }

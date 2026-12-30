@@ -1,4 +1,9 @@
-// Common header for S2 mods: The Settlers II 10th Anniversary - Vikings (S2DNG_addon.exe 11758, Gold Edition).
+// Common header for S2 mods: The Settlers II 10th Anniversary, for both programs of the Gold Edition: Vikings (S2DNG_addon.exe 11758)
+// and the base game (S2DNG.exe 11757).
+//
+// The sources name the places of Vikings. tools/build.py builds every mod a second time for the base game, with S2_BASE defined: it
+// writes the base game's address, from mods/base_11757.txt, in place of each address, and the base game's bytes in place of the
+// expected ones. What else differs stands here or at its place as O(vikings, base). BASE_AT(address) is left as it is.
 //
 // A mod is a 32-bit DLL in bin\s2mods\ that exports:   int __cdecl S2ModInit(const S2Host* host);
 // It is loaded by d3d9.dll in the first frame, in the game's own thread. Return 1 = active, 0 = stay off.
@@ -12,6 +17,19 @@
 typedef unsigned char u8;
 typedef unsigned int u32;
 #define S2_API_VERSION 2
+#ifdef S2_BASE
+#define O(vikings, base) (base)
+#define O_(vikings, base) base
+#else
+#define O(vikings, base) (vikings)
+#define O_(vikings, base) vikings
+#endif
+#define BASE_AT(address) (address)
+#ifdef S2_BASE
+#define MORE(...)                                           // the last arguments of some functions: only Vikings has them
+#else
+#define MORE(...) , __VA_ARGS__
+#endif
 
 typedef struct S2Host {
     u32 size, apiVersion;
@@ -27,7 +45,7 @@ typedef struct S2Host {
     int  (__cdecl* writeCode)(u32 addr, const void* data, int len);
 } S2Host;
 
-// ---- known game functions and fields (11758 Gold) ----
+// ---- known game functions and fields ----
 #define THISCALL __attribute__((thiscall))
 #define AT(p, o, T) (*(T*)((u8*)(p) + (o)))
 #define GAME()               (((u8* (*)(void))0x0045D9E0)())
@@ -46,15 +64,24 @@ enum {
     B_POS = 0x20,                                           // int x, y: field
     B_STOCK = 0x44, B_DEPOT_STOCK = 0x60, B_FLAG_REF = 0x2D0,
     B_MILITARY = 0x364, B_SOLDIERS = 0x36C, B_SOLDIERS_BEGIN = 0x374, B_SOLDIERS_END = 0x378,
-    B_UPGRADING = 0x544,
+    B_UPGRADING = O(0x544, 0x53C),
+    B_DOOR = O(0x530, 0x528),                               // int x, y: field in front of it
     B_WORK_A = 0x248, B_WORK_B = 0x24C,                     // building work left, both 0 when finished
     B_ENEMY_DIST = 0x3B8, B_COINS_ON = 0x3C0, B_MOVE_OUT = 0x3DC,
     TYPE_ID = 0x00, TYPE_NAME = 0x04, TYPE_SIZE = 0x3C, TYPE_IS_DEPOT = 0x64,   // depot: headquarters, harbour, ...
-    TYPE_STOCK_LIMIT = 0xD0, TYPE_ICON_X = 0xE0, TYPE_ICON_Y = 0xE4, TYPE_SOLDIER_LIMIT = 0xF4,
+    TYPE_STOCK_LIMIT = 0xD0, TYPE_ICON_X = 0xE0, TYPE_ICON_Y = 0xE4, TYPE_SOLDIER_LIMIT = 0xF4, TYPE_VIEW = O(0x10C, 0x108),
     GAME_VIEW = 0x18, GAME_TRANSPORT = 0x1C,
     FLAG_WARES_BEGIN = 0x8C, FLAG_WARES_END = 0x90,         // 32 bytes each, reserved places included
+    GAME_SECONDS = O(0x70, 0x6C),                           // float: time of the game
+    GAME_TICK = O(0x80, 0x7C),
+    PLAYER_SIZE = O(0x1F4, 0x1B4),
+    GUI_SCREEN = O(0xCC, 0xC8),                             // of the "interface": the screen of the game, and there:
+    SCREEN_FLAG = O(0x2FF0, 0x2D50), SCREEN_CAMERA = O(0x3170, 0x2EB8), SCREEN_SELECT = O(0x2FE0, 0x2D40),
+    WINDOW_PLACE = O(0x12C, 0x114),                         // of a window: float left, top, ?, ?, width, height as parts of the screen
     CMD_TYPE = 0x04, CMD_SENDER_ID = 0x08, CMD_SLOT = 0x0C, CMD_ARGS = 0x10
 };
+// The base game knows some more commands, so the later ones have other numbers there
+#define CMD_NO(n) (0x20000 + O((n), (n) < 0x0F ? (n) : (n) < 0x19 ? (n) + 6 : (n) == 0x19 ? 0x2F : (n) + 5))
 typedef struct { u32 vtable, pad, lo, hi; } UniqueId;
 typedef struct { const char* name; u32 addr; int len; const char* bytes; } Sig;
 
@@ -98,7 +125,7 @@ static __attribute__((unused)) int s2_isDigit(int vk) { return vk >= '0' && vk <
 static __attribute__((unused)) int s2_typing(const S2Host* host) {
     static int any = -1; u8* f = TEXT_FIELD;
     if (any < 0) any = GetPrivateProfileIntW(L"Mods", L"DigitsWhileTyping", 0, host->ini) != 0;
-    return !any && f && host->sameBytes((u32)f, "\x60\xbc\x66\x00", 4) && host->sameBytes((u32)f + 0xB8, "\x01", 1);
+    return !any && f && host->sameBytes((u32)f, (const char*)&(u32){ 0x0066BC60 }, 4) && host->sameBytes((u32)f + 0xB8, "\x01", 1);
 }
 static __attribute__((unused)) int s2_alone(const S2Host* host, int vk) {
     if (vk >= 'A' && vk <= 'Z') return !((GetAsyncKeyState(VK_CONTROL) | GetAsyncKeyState(VK_MENU)) & 0x8000) && !s2_typing(host);       // a letter is text as well

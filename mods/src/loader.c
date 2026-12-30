@@ -1,17 +1,22 @@
 // d3d9.dll: loader for S2 mods. Loads bin\d3d9_community.dll (the Community Patch, renamed by the player; without it the system's own) and passes all
-// Direct3D calls on to it, then loads every DLL in bin\s2mods\. The game's exe is not modified on disk.
+// Direct3D calls on to it, then loads every DLL in bin\s2mods\ (Vikings) or bin\s2mods\base\ (base game). The game's exe is not modified on disk.
 // Licence: GPL-3.0-or-later
 #include "overlay.h"
 #include "sigs_loader.h"
 
-#define MAIN_LOOP_RETURN 0x004068A1
-#define IAT_PEEKMESSAGEA 0x0066027C
-#define DISPATCH_CALL    0x0061C6D4      // call 0x447AB0 at the start of the game's command dispatcher
-#define END_FRAME_CALL   0x004011D5      // the main loop's call of "end frame" (0x5182E0): EndScene + Present
-#define IAT_ASYNCKEY     0x00660248
-#define IAT_CREATEFILEA  0x006601E0
-#define IAT_GETFOLDERA   0x006601F8
-#define IAT_CREATEMUTEXA 0x00660040
+// This one file serves both programs of the game, so it knows its places in both: Vikings (S2DNG_addon.exe 11758), base game (S2DNG.exe 11757)
+static int g_base; static u32 __attribute__((used)) g_fpuSetup;
+#define PLACE(vikings, base) (g_base ? (base) : (vikings))
+#define MAIN_LOOP_RETURN PLACE(0x004068A1, 0x00406881)
+#define IAT_PEEKMESSAGEA PLACE(0x0066027C, 0x00654278)
+#define DISPATCH_CALL    PLACE(0x0061C6D4, 0x006112F4)      // the call of "FPU setup" at the start of the game's command dispatcher
+#define END_FRAME_CALL   PLACE(0x004011D5, 0x004011C7)      // the main loop's call of "end frame": EndScene + Present
+#define IAT_ASYNCKEY     PLACE(0x00660248, 0x00654244)
+#define IAT_CREATEFILEA  PLACE(0x006601E0, 0x006541B4)
+#define IAT_GETFOLDERA   PLACE(0x006601F8, 0x006541F4)
+#define IAT_CREATEMUTEXA PLACE(0x00660040, 0x00654040)
+#define END_FRAME        PLACE(0x005182E0, 0x0050D900)
+#define FPU_SETUP        PLACE(0x00447AB0, 0x00447520)
 #define RENDERER_DEVICE  0xB0
 #define MAX_HOOKS 32
 
@@ -87,7 +92,7 @@ static void __attribute__((fastcall)) endFrameHook(u8* renderer, void* edx, int 
             drawToast(dev, d.Width, d.Height);
         }
     }
-    ((void (THISCALL*)(u8*, int))0x005182E0)(renderer, present);
+    ((void (THISCALL*)(u8*, int))END_FRAME)(renderer, present);
 }
 
 static HANDLE (WINAPI* g_createFile)(LPCSTR, DWORD, DWORD, LPSECURITY_ATTRIBUTES, DWORD, DWORD, HANDLE);
@@ -142,11 +147,12 @@ static SHORT WINAPI asyncKeyHook(int k) {               // the game's own readin
 
 static void loadMods(void) {
     WCHAR path[MAX_PATH * 2]; WIN32_FIND_DATAW fd; char line[200];
-    lstrcpyW(path, g_modDir); lstrcatW(path, L"*.dll");
+    const WCHAR* sub = g_base ? L"base\\" : L"";
+    lstrcpyW(path, g_modDir); lstrcatW(path, sub); lstrcatW(path, L"*.dll");
     HANDLE h = FindFirstFileW(path, &fd);
-    if (h == INVALID_HANDLE_VALUE) { logText("loader", "no mods found in bin\\s2mods"); return; }
+    if (h == INVALID_HANDLE_VALUE) { logText("loader", "no mods found"); return; }
     do {
-        lstrcpyW(path, g_modDir); lstrcatW(path, fd.cFileName);
+        lstrcpyW(path, g_modDir); lstrcatW(path, sub); lstrcatW(path, fd.cFileName);
         HMODULE m = LoadLibraryW(path);
         int (__cdecl* init)(const S2Host*) = m ? (void*)GetProcAddress(m, "S2ModInit") : NULL;
         if (!init) wsprintfA(line, "%S: not loaded (error %d)", fd.cFileName, m ? 0 : (int)GetLastError());
@@ -176,14 +182,14 @@ static BOOL WINAPI peekHook(LPMSG m, HWND h, UINT a, UINT b, UINT r) {
 
 static void __cdecl __attribute__((used)) commandSeen(const u8* cmd) { for (int i = 0; i < g_commands; i++) g_command[i](cmd); }
 
-// replaces "call 0x447AB0" (sets up the FPU) in the dispatcher; the command is the dispatcher's argument
+// replaces the call that sets up the FPU in the dispatcher; the command is the dispatcher's argument
 __attribute__((naked)) static void dispatchHook(void) {
     __asm__ volatile(
         "pushal\n pushfl\n"
         "pushl 52(%esp)\n"                 // 36 saved + return address + edi + esi + dispatcher's return address
         "call _commandSeen\n addl $4, %esp\n"
         "popfl\n popal\n"
-        "pushl $0x447AB0\n ret\n");
+        "pushl _g_fpuSetup\n ret\n");
 }
 
 static int __cdecl writeCode(u32 addr, const void* data, int n) {
@@ -195,16 +201,16 @@ static int __cdecl writeCode(u32 addr, const void* data, int n) {
     return 1;
 }
 
+static const char* differs(const Sig* s, int n) { for (; n > 0; n--, s++) if (!sameBytes(s->addr, s->bytes, s->len)) return s->name; return NULL; }
 static void installHooks(void) {
     char g_iniA[MAX_PATH]; WideCharToMultiByte(CP_ACP, 0, g_ini, -1, g_iniA, MAX_PATH, NULL, NULL);
     char line[100];
     if ((u32)GetModuleHandleW(NULL) != 0x00400000) { logText("loader", "not the expected program: mods stay off"); return; }
-    for (int i = 0; i < (int)(sizeof(SIGS) / sizeof(SIGS[0])); i++)
-        if (!sameBytes(SIGS[i].addr, SIGS[i].bytes, SIGS[i].len)) {
-            wsprintfA(line, "this exe is not Vikings 11758 (Gold), mods stay off: %s", SIGS[i].name);
-            logText("loader", line);
-            return;
-        }
+    const char* no = differs(SIGS, sizeof(SIGS) / sizeof(SIGS[0]));
+    if (no) { g_base = 1; if (differs(SIGS_BASE, sizeof(SIGS_BASE) / sizeof(SIGS_BASE[0]))) {
+        wsprintfA(line, "this program is neither Vikings 11758 nor the base game 11757 (Gold), mods stay off: %s", no); logText("loader", line); return;
+    } }
+    g_fpuSetup = FPU_SETUP;
     *(void**)&g_peek = *(void**)IAT_PEEKMESSAGEA;
     void* hook = (void*)peekHook;
     u8 call[5] = { 0xE8 };
@@ -220,7 +226,7 @@ static void installHooks(void) {
         void* folderHook = (void*)getFolderHook; *(void**)&g_getFolder = *(void**)IAT_GETFOLDERA;
         logText("loader", writeCode(IAT_GETFOLDERA, &folderHook, 4) ? "own documents folder" : "could not change the documents folder");
     }
-    logText("loader", "Vikings 11758 (Gold) found, hooks installed");
+    logText("loader", g_base ? "base game 11757 (Gold) found, hooks installed" : "Vikings 11758 (Gold) found, hooks installed");
 }
 
 // ---- Direct3D pass-through ----
@@ -248,7 +254,7 @@ BOOL WINAPI DllMainCRTStartup(HINSTANCE self, DWORD reason, LPVOID reserved) {
     WCHAR copy[8]; DWORD c = GetEnvironmentVariableW(L"S2_TRAIN", copy, 8); if (c && c < 8) lstrcatW(g_log, copy);     // several copies at once, for training
     lstrcatW(g_log, L".log");
     DeleteFileW(g_log);
-    logText("loader", "S2 mods 1.7.0");
+    logText("loader", "S2 mods 1.8.0");
     lstrcpyW(path, g_bin); lstrcatW(path, L"d3d9_community.dll");
     g_next = LoadLibraryW(path);
     if (g_next) logText("loader", "Community Patch loaded (d3d9_community.dll)");

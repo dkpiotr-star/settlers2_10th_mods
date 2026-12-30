@@ -33,9 +33,9 @@ static void sample(void) {
     g_n++;
 }
 static void show(u8* b) {                               // as the game's own key "next military building": camera there, window open
-    u8* gui = ((u8* (*)(void))0x0047C4E0)(); u8* screen = gui ? AT(gui, 0xCC, u8*) : NULL; u8* view = AT(GAME(), GAME_VIEW, u8*); int* pos = &AT(b, B_POS, int); if (!screen || !view) return;
-    ((void (THISCALL*)(u8*))0x005A4E20)(view); ((void (THISCALL*)(u8*, u8*))0x005A4F60)(view, b); ((void (THISCALL*)(u8*))0x0047A760)(gui); ((void (THISCALL*)(u8*))0x00615E30)(screen + 0x3170);
-    ((void (THISCALL*)(u8*, int*))0x006182F0)(screen + 0x3170, pos); ((void (THISCALL*)(u8*, int*))0x00614710)(screen + 0x2FE0, pos); ((void (THISCALL*)(u8*, int, u8*))0x0047ACD0)(gui, 0x17, screen);
+    u8* gui = ((u8* (*)(void))0x0047C4E0)(); u8* screen = gui ? AT(gui, GUI_SCREEN, u8*) : NULL; u8* view = AT(GAME(), GAME_VIEW, u8*); int* pos = &AT(b, B_POS, int); if (!screen || !view) return;
+    ((void (THISCALL*)(u8*))0x005A4E20)(view); ((void (THISCALL*)(u8*, u8*))0x005A4F60)(view, b); ((void (THISCALL*)(u8*))0x0047A760)(gui); ((void (THISCALL*)(u8*))0x00615E30)(screen + SCREEN_CAMERA);
+    ((void (THISCALL*)(u8*, int*))0x006182F0)(screen + SCREEN_CAMERA, pos); ((void (THISCALL*)(u8*, int*))0x00614710)(screen + SCREEN_SELECT, pos); ((void (THISCALL*)(u8*, int, u8*))0x0047ACD0)(gui, 0x17, screen);
 }
 static const WCHAR* placeName(u32 type) { return type == 0xF6E26CB3u ? TR(L"Headquarters", L"Ratusz") : type == 0xCF526FF3u ? TR(L"Harbor", L"Port") : TR(L"Warehouse", L"Spichlerz"); }
 static u32 hash(void) { u32 h = 2166136261u ^ g_good ^ g_first << 6 ^ g_n << 12; for (int g = 0; g < GOODS; g++) h = (h ^ g_now[g]) * 16777619u; for (int i = 0; i < g_places; i++) h = ((h ^ g_place[i].lo) * 16777619u ^ g_place[i].have) * 16777619u; return h; }
@@ -75,7 +75,7 @@ static void act(int a, int arg) {
 static void __cdecl frame(void) {
     u8* w = pnFrame(); if (w != g_world || g_player != pn.player) { g_world = w; g_player = pn.player; g_n = g_places = g_first = 0; g_step = 10.0f; g_next = g_look = 0; }
     if (!w || !AT(GAME(), 0x58, u8*)) return;
-    float now = AT(GAME(), 0x70, float); if (now < 1.0f) return;
+    float now = AT(GAME(), GAME_SECONDS, float); if (now < 1.0f) return;
     if (now >= g_look || now < g_look - 5.0f) { g_look = now + 1.0f; look(w, LOCAL_PLAYER(AT(GAME(), GAME_PLAYERS, u8*))); }
     if (now >= g_next || now < g_next - 2 * g_step) { g_next = now + g_step; if (!g_n) g_first_t = now;
         g_last_t = now; sample(); if (g_test && g_n % 60 == 0) { char t[200]; wsprintfA(t, "%d s: %d samples each %d s, boards %d, %d warehouses, the first holds %d", (int)now, g_n, (int)g_step, g_now[1], g_places, g_places ? g_place[0].have : 0); g_host->log("stock", t); } }

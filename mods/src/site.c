@@ -67,15 +67,15 @@ static int paint(void) {
 static void act(int a, int arg) { (void)a; (void)arg; }
 static int g_sw, g_sh; static void __cdecl size(IDirect3DDevice9* dev, int sw, int sh) { (void)dev; g_sw = sw; g_sh = sh; }
 static void __cdecl frame(void) {
-    u8* w = pnFrame(); static int was; u8* gui = w ? GUI() : NULL; u8* screen = gui ? AT(gui, 0xCC, u8*) : NULL;
-    int* place = screen && AT(gui, 0x14 + 4 * BUILD_MENU, u8*) && WINDOW_OPEN(gui, BUILD_MENU) ? &AT(screen, 0x2FF0, int) : NULL;      // the field the build menu belongs to
+    u8* w = pnFrame(); static int was; u8* gui = w ? GUI() : NULL; u8* screen = gui ? AT(gui, GUI_SCREEN, u8*) : NULL;
+    int* place = screen && AT(gui, 0x14 + 4 * BUILD_MENU, u8*) && WINDOW_OPEN(gui, BUILD_MENU) ? &AT(screen, SCREEN_FLAG, int) : NULL;      // the field the build menu belongs to
     if (place && (place[0] < 1 || place[1] < 1 || place[0] >= MAP_W - 1 || place[1] >= MAP_H - 1)) place = NULL;
     if (w != g_world) { g_world = w; g_place = NULL; pn.open = 0; was = 0; }
     if (!w) return;
     if (was != pn.open && place) { g_on = pn.open; pnSave(L"Show", g_on); g_host->toast(g_on ? TR(L"Site preview: on", L"Podgląd miejsca: włączony") : TR(L"Site preview: off", L"Podgląd miejsca: wyłączony")); }      // the key or the cross
     else if (was != pn.open) { g_on = !g_on; pnSave(L"Show", g_on); g_host->toast(g_on ? TR(L"Site preview: on", L"Podgląd miejsca: włączony") : TR(L"Site preview: off", L"Podgląd miejsca: wyłączony")); }
     if (place) {
-        int* p = place; float now = AT(GAME(), 0x70, float);
+        int* p = place; float now = AT(GAME(), GAME_SECONDS, float);
         if (!g_place || p[0] != g_at[0] || p[1] != g_at[1] || now > g_next || now < g_next - 5) {
             int fresh = !g_place || p[0] != g_at[0] || p[1] != g_at[1]; g_at[0] = p[0]; g_at[1] = p[1]; g_next = now + 2.0f; if (g_on) look();
             if (fresh && g_log) { char t[160]; wsprintfA(t, "place %d,%d: %d trees, %d young, room %d, %d stones, %d fish, %d of %d fields", p[0], p[1], g_grown, g_young, g_n[GROUND], g_n[ROCKS], g_n[WATERS], g_n[FIELDS], g_all); g_host->log("site", t); }
@@ -83,7 +83,7 @@ static void __cdecl frame(void) {
     }
     g_place = place; pn.open = g_on && place != NULL; was = pn.open;
     if (pn.open && g_sh) {                              // beside the build menu, which the game opens at the mouse
-        const float* r = &AT(AT(gui, 0x14 + 4 * BUILD_MENU, u8*), 0x12C, float); int x = (int)(r[0] * g_sw), wd = (int)(r[4] * g_sw) - 12, own = P(pn.baseW), y = (int)(r[1] * g_sh);
+        const float* r = &AT(AT(gui, 0x14 + 4 * BUILD_MENU, u8*), WINDOW_PLACE, float); int x = (int)(r[0] * g_sw), wd = (int)(r[4] * g_sw) - 12, own = P(pn.baseW), y = (int)(r[1] * g_sh);
         pn.x = x + wd + own <= g_sw ? x + wd : x - own + 4; if (pn.x < 0) pn.x = 0; if (y + P(pn.h) > g_sh) y = g_sh - P(pn.h); pn.y = y < 0 ? 0 : y;
     }
 }

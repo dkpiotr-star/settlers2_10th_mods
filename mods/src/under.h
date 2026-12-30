@@ -10,7 +10,7 @@ static void THISCALL underHook(u8* screen) {
 static void __cdecl underSeen(IDirect3DDevice9* dev, int w, int h) { un_dev = dev; un_w = w; un_h = h; }
 static int underInit(const S2Host* host, void (__cdecl* draw)(IDirect3DDevice9*, int, int)) {
     u8 c[5] = { 0xE8 };
-    if (!host->sameBytes(UNDER_CALL - 2, "\x8B\xCE\xE8", 3) || !host->sameBytes(UNDER_CALL + 5, "\x8B\x8E\xF8\x00\x00\x00\x6A\x0C", 8)) { host->onDraw(draw); return 0; }      // then as before, on top
+    if (!host->sameBytes(UNDER_CALL - 2, "\x8B\xCE\xE8", 3) || !host->sameBytes(0x004923A2, "\x8B\x8E\xF8\x00\x00\x00\x6A\x0C", 8)) { host->onDraw(draw); return 0; }      // then as before, on top
     un_was = UNDER_CALL + 5 + *(u32*)(UNDER_CALL + 1); un_draw = draw; *(u32*)(c + 1) = (u32)underHook - (UNDER_CALL + 5);
     host->onDraw(underSeen); return host->writeCode(UNDER_CALL, c, 5);
 }

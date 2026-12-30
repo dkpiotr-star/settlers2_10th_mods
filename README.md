@@ -1,12 +1,12 @@
 # Settlers 2 10th Anniversary mods + extended editor + Better AI
 
-Mods, a new computer opponent and an extended map editor for **The Settlers II 10th Anniversary – Vikings**.
+Mods, a new computer opponent and an extended map editor for **The Settlers II 10th Anniversary**, with the add-on **Vikings** or without it.
 
 > **This is a fan project.** It is free and made by players for players, to bring new features and improvements to a game from 2006 that we still love to play. It is not made, supported or approved by Ubisoft. It contains no files of the game, so you need your own copy.
 
 ## [⬇ Download S2_mods.zip](https://github.com/dkpiotr-star/settlers2_10th_mods/releases/latest/download/S2_mods.zip)
 
-The newest version, built by GitHub from the sources on this page ([all versions](https://github.com/dkpiotr-star/settlers2_10th_mods/releases)). Then see [Installation](#installation). You need [build 11758, Gold Edition](#which-version-of-the-game).
+The newest version, built by GitHub from the sources on this page ([all versions](https://github.com/dkpiotr-star/settlers2_10th_mods/releases)). Then see [Installation](#installation). You need the [Gold Edition: Vikings 11758 or the base game 11757](#which-version-of-the-game).
 
 ![A lookout tower with the order "defence"](docs/images/tower_defence.jpg)
 
@@ -18,7 +18,7 @@ The mods and the editor are in English by default. Polish is included: set `Lang
 
 | What | Version | Where |
 |---|---|---|
-| **The Settlers II 10th Anniversary** with the add-on **Vikings** | build 11758, Gold Edition | your own copy; this project contains no files of the game |
+| **The Settlers II 10th Anniversary**, Gold Edition | Vikings (build 11758), the base game (build 11757) or both | your own copy; this project contains no files of the game |
 | **Community Patch** (widescreen zoom, lobby) | tested with 2.3 | [S2-modders/Settlers-DNG-Patches](https://github.com/martinconstam/Settlers2-10th-CommunityPack), [releases](https://github.com/S2-modders/Settlers-DNG-Patches/releases) |
 | **Widescreen Fix with Fog Fix** | tested with 1.11 | GitHub: [release 1.11](https://github.com/S2-modders/Settlers-DNG-Patches/releases/tag/1.11); the installer with the Fog Fix is on [ModDB](https://www.moddb.com/games/the-settlers-ii-10th-anniversary/downloads/widescreen-fix/) |
 | **K. Rebalance Patch** | tested with 1.2.0 | [ModDB](https://www.moddb.com/games/the-settlers-ii-10th-anniversary) |
@@ -30,32 +30,35 @@ The mods can start without the three patches, but they were made and tested toge
 
 ### Which version of the game
 
-The mods change the running game in memory, at exact places in its code. They fit one program only:
+The mods change the running game in memory, at exact places in its code. They fit two programs only. The package is the same for both and sees by itself which one you start:
 
-| `bin\S2DNG_addon.exe` | Works? |
+| Program in `bin` | Works? |
 |---|---|
-| **11758, Gold Edition**: 3,084,288 bytes, SHA-256 `091944faf932c30825fb4920d71247c427e75a497ce01fe2540ad8595f655ef9` | **yes** (the Community Patch names the same file as its supported Vikings version) |
-| 11758 from a disc release with copy protection, for example 3,252,224 bytes | no, its code lies at other addresses |
-| the base game without Vikings (`S2DNG.exe`, 11757), such as the one on GOG | no |
+| **Vikings, `S2DNG_addon.exe` 11758, Gold Edition**: 3,084,288 bytes, SHA-256 `091944faf932c30825fb4920d71247c427e75a497ce01fe2540ad8595f655ef9` | **yes** (the Community Patch names the same file as its supported Vikings version) |
+| **base game, `S2DNG.exe` 11757, Gold Edition**: 3,031,040 bytes, SHA-256 `3bc844be08d3c15ccf40c0b3dc1ff19a858c01ac48738a441033b352cb1217f1` | **yes**, since 1.8.0 |
+| base game 11757 from GOG: SHA-256 `484a8afc396df4ae0e9429b604993dcb5e238f2c0f0fe6d5085ab4620af548b7` | no, its code lies at other addresses |
+| disc releases with copy protection, for example an 11758 with 3,252,224 bytes | no, their code lies at other addresses |
 
-"Version 11758" in the menu is not enough, because the disc release shows it too. `SETUP.bat` checks your file and tells you. To check it yourself, open PowerShell in the game folder:
+In the base game everything works as in Vikings, with one exception: own maps with a Viking country need the add-on.
+
+The version number in the menu is not enough, because the other files show the same one. `SETUP.bat` checks your files and tells you. To check it yourself, open PowerShell in the game folder:
 
 ```powershell
-Get-FileHash bin\S2DNG_addon.exe
+Get-FileHash bin\S2DNG*.exe
 ```
 
 With another version nothing breaks: the mods notice it and stay off. We cannot give you the exe, since it belongs to Ubisoft.
 
 ## Installation
 
-1. Install the game, the add-on and its official patch, then the patches from the table above. These mods come **last**.
+1. Install the game (and the add-on with its official patch, if you have it), then the patches from the table above. These mods come **last**.
 2. Close the game and back up its `bin` folder.
 3. If `bin` has a `d3d9.dll` (Community Patch), rename it to `d3d9_community.dll`. The mods load it.
 4. [Download S2_mods.zip](https://github.com/dkpiotr-star/settlers2_10th_mods/releases/latest/download/S2_mods.zip) and extract it into the main game folder, the one with `bin` and `data`.
 5. Run `SETUP.bat` there once. In about a minute it makes the new pictures, the 4th opponent and the editor from your own game files.
 6. Play as usual. `EDITOR.bat` starts the editor.
 
-`bin\s2mods\s2mods.log` must say "Vikings 11758 (Gold) found, hooks installed". No file of the game is changed. If you install a patch again later, it may replace `d3d9.dll`: repeat steps 3 and 4.
+`bin\s2mods\s2mods.log` must say "Vikings 11758 (Gold) found, hooks installed" or "base game 11757 (Gold) found, hooks installed". No file of the game is changed. If you install a patch again later, it may replace `d3d9.dll`: repeat steps 3 and 4.
 
 ### Is the download safe?
 
@@ -169,7 +172,7 @@ Recording changes nothing in the game, so in a network game each player decides 
 
 ## Network games
 
-Everybody needs the same version of the game, the same patches and the same version and settings of these mods. A check code at the start of a game with computer players must be the same on every computer. Network games have hardly been tested, so play a short one first and save often.
+Everybody needs the same program (all with Vikings or all without) of the same version, the same patches and the same version and settings of these mods. A check code at the start of a game with computer players must be the same on every computer. Network games have hardly been tested, so play a short one first and save often.
 
 ## Building from source
 
@@ -187,7 +190,7 @@ Unpack the **x86** version of [w64devkit](https://github.com/skeeto/w64devkit/re
 python tools/build.py C:\w64devkit
 ```
 
-The package is then in `dist`. With names at the end, such as `tower bridge`, only these mods are built, into `build`.
+Every mod is built twice, for Vikings from the sources as they are and for the base game with the addresses in `mods/base_11757.txt`. The package is then in `dist`. With names at the end, such as `tower bridge`, only these mods are built, into `build`.
 
 For a new version change the number in `mods/src/loader.c` and `mods/src/command_log.c` (the build stops if they differ) and describe it in `mods/text/README.txt`. Run `python tools/check.py` before every push. Pushing a tag with that number, such as `v1.7.0`, makes GitHub build and publish the release (`.github/workflows/release.yml`).
 

@@ -112,16 +112,16 @@ static int paint(void) {
     return (y * 100 + pn.scale - 1) / pn.scale + 16;
 }
 static void show(u8* b) {                               // as the game's own key "next military building": camera there, window open
-    u8* gui = ((u8* (*)(void))0x0047C4E0)(); u8* screen = gui ? AT(gui, 0xCC, u8*) : NULL; u8* view = AT(GAME(), GAME_VIEW, u8*); int* pos = &AT(b, B_POS, int); if (!screen || !view) return;
-    ((void (THISCALL*)(u8*))0x005A4E20)(view); ((void (THISCALL*)(u8*, u8*))0x005A4F60)(view, b); ((void (THISCALL*)(u8*))0x0047A760)(gui); ((void (THISCALL*)(u8*))0x00615E30)(screen + 0x3170);
-    ((void (THISCALL*)(u8*, int*))0x006182F0)(screen + 0x3170, pos); ((void (THISCALL*)(u8*, int*))0x00614710)(screen + 0x2FE0, pos); ((void (THISCALL*)(u8*, int, u8*))0x0047ACD0)(gui, 0x17, screen);
+    u8* gui = ((u8* (*)(void))0x0047C4E0)(); u8* screen = gui ? AT(gui, GUI_SCREEN, u8*) : NULL; u8* view = AT(GAME(), GAME_VIEW, u8*); int* pos = &AT(b, B_POS, int); if (!screen || !view) return;
+    ((void (THISCALL*)(u8*))0x005A4E20)(view); ((void (THISCALL*)(u8*, u8*))0x005A4F60)(view, b); ((void (THISCALL*)(u8*))0x0047A760)(gui); ((void (THISCALL*)(u8*))0x00615E30)(screen + SCREEN_CAMERA);
+    ((void (THISCALL*)(u8*, int*))0x006182F0)(screen + SCREEN_CAMERA, pos); ((void (THISCALL*)(u8*, int*))0x00614710)(screen + SCREEN_SELECT, pos); ((void (THISCALL*)(u8*, int, u8*))0x0047ACD0)(gui, 0x17, screen);
 }
 static void act(int a, int arg) { if (a == A_PAGE) g_page = arg; if (a == A_GO && g_oldestId[0] && g_world) { UniqueId id = { 0, 0, g_oldestId[0], g_oldestId[1] }; u8* b = FIND_BUILDING(g_world, &id); if (b) show(b); } }
 static void __cdecl frame(void) {
     u8* w = pnFrame(); if (w != g_world || g_player != pn.player) {
         g_world = w; g_player = pn.player; g_next = g_long = 0; g_step = 10.0f; g_seenN = g_ringN = g_histN = g_won = g_lost = g_built = g_unknown = 0; g_time = 0; g_from = -1; memset(g_n, 0, sizeof(g_n)); memset(g_sum, 0, sizeof(g_sum)); memset(g_total, 0, sizeof(g_total)); memset(g_busy, 0, sizeof(g_busy)); }
     if (!w || !AT(GAME(), 0x58, u8*)) return;
-    float now = AT(GAME(), 0x70, float); if (now < 1.0f) return;
+    float now = AT(GAME(), GAME_SECONDS, float); if (now < 1.0f) return;
     if (g_test > 1) g_page = GetTickCount() / 1000 % 3;                                      // for tests: all pages in turn
     if (now < g_next && g_next - now < 20.0f) return;
     if (g_from < 0) g_from = now;

@@ -13,11 +13,11 @@ S2_RUNTIME
 #define PLAYER_USED 0x164
 #define PLAYER_COLOR 0x08
 #define B_MADE      0x264
-#define PLAYER_AT(i) (AT(GAME(), GAME_PLAYERS, u8*) + 4 + (i) * 0x1F4)
+#define PLAYER_AT(i) (AT(GAME(), GAME_PLAYERS, u8*) + 4 + (i) * PLAYER_SIZE)
 #define AI_AT(i)    (AT(AT(GAME(), 0x58, u8*), 0x10 + (i) * 4, u8*))
 #define IN_STOCK(p, g) (((int (THISCALL*)(u8*, const u32*))0x004621E0)((p) + 0x114, &(u32){ (g) }))
 #define STRENGTH(pl) (((int (__stdcall*)(u8*))0x00464B80)(pl))      // all soldiers, weighted by rank
-#define SECONDS()   AT(GAME(), 0x70, float)
+#define SECONDS()   AT(GAME(), GAME_SECONDS, float)
 #define T_HOME      0xF6E26CB3u
 static const u32 RANK[5] = { 0x15E86843, 0xBA0E7F83, 0x466C6C23, 0x906014F3, 0x559DDEA3 };
 static const WCHAR* const RANK_NAME[2][5] = { { L"Privates", L"Corporals", L"Sergeants", L"Officers", L"Generals" }, { L"Szeregowcy", L"Kaprale", L"Sierżanci", L"Oficerowie", L"Generałowie" } };

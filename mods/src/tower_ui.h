@@ -7,11 +7,12 @@
 #define WINDOW_OPEN(gui, i) (((int (THISCALL*)(u8*, int))0x0047AD00)((gui), (i)) & 0xFF)
 #define BUILD_MENU   0
 #define HOUSE_WINDOW 4                                  // the game's window of a house without production
-#define WINDOW_RECT(w) (&AT((w), 0x12C, float))         // [0] left, [1] top, [4] width, [5] height as parts of the screen, with a transparent edge of 8 dots
+#define WINDOW_RECT(w) (&AT((w), WINDOW_PLACE, float))         // [0] left, [1] top, [4] width, [5] height as parts of the screen, with a transparent edge of 8 dots
 #define BUTTONS      25
-#define BUTTON(w, i) ((w) + 0xE58 + (i) * 0x1F0)        // of the build menu: +0x0C left edge, +0x10 top, +0x1C width, +0x20 height as parts of the screen, +0x30 type, +0xB8 may be clicked, +0xC0 shown, +0x16C its hint
+#define BUTTON(w, i) ((w) + O(0xE58, 0xD68) + (i) * O(0x1F0, 0x1D8))        // of the build menu: +0x0C left edge, +0x10 top, +0x1C width, +0x20 height as parts of the screen, +0x30 type, then:
+enum { BT_ON = O(0xB8, 0x9C), BT_SHOWN = O(0xC0, 0xA4), BT_HINT = O(0x16C, 0x154) };       // may be clicked; shown; its hint
 #define ENABLE(b, on)  (((void (THISCALL*)(u8*, int))AT(AT(b, 0, u8*), 0x14, u32))((b), (on)))
-#define HINT(b, s, tr) (((void (THISCALL*)(u8*, const void*, int))0x004FF750)((b) + 0x16C, (s), (tr)))         // a std::string; tr: look it up in the game's texts
+#define HINT(b, s, tr) (((void (THISCALL*)(u8*, const void*, int))0x004FF750)((b) + BT_HINT, (s), (tr)))         // a std::string; tr: look it up in the game's texts
 #define MAX_SEEN     48
 static OvSurface u_pic; static int u_scale, u_failed, u_sw, u_sh, u_digit[11], u_near = -1; static HFONT u_font; static Art u_ranks;
 static u8 *u_tower, *u_cross; static u32 u_last; static int u_want = -1; static DWORD u_asked;
@@ -28,8 +29,8 @@ static u8* uSelected(u8* w, const u8* pl) {             // the player's own fini
     u8* b = FIND_BUILDING(w, &id); return b && AT(b, B_PLAYER, u8*) == pl && isTower(b) && isBuilt(b) ? b : NULL;
 }
 static const int* uPlace(void) {                        // the field the open build menu belongs to
-    u8* gui = GUI(); u8* screen = gui ? AT(gui, 0xCC, u8*) : NULL; if (!screen || !AT(gui, 0x14 + 4 * BUILD_MENU, u8*) || !WINDOW_OPEN(gui, BUILD_MENU)) return NULL;
-    const int* p = &AT(screen, 0x2FF0, int); return p[0] < 1 || p[1] < 1 || p[0] >= MAP_W - 1 || p[1] >= MAP_H - 1 ? NULL : p;
+    u8* gui = GUI(); u8* screen = gui ? AT(gui, GUI_SCREEN, u8*) : NULL; if (!screen || !AT(gui, 0x14 + 4 * BUILD_MENU, u8*) || !WINDOW_OPEN(gui, BUILD_MENU)) return NULL;
+    const int* p = &AT(screen, SCREEN_FLAG, int); return p[0] < 1 || p[1] < 1 || p[0] >= MAP_W - 1 || p[1] >= MAP_H - 1 ? NULL : p;
 }
 static int uExplored(const u8* pl, const int* p) { u8* m = AT(AT(GAME(), 0x34, u8*), 0x28, u8*); const u8* e = m ? AT(m, 0x14 + AT(pl, PLAYER_INDEX, int) * 16, const u8*) : NULL; return !e || e[p[1] * MAP_W + p[0]]; }
 static int uScreen(const int* pos, float* out) {
@@ -196,18 +197,18 @@ static void uHint(u8* b, const WCHAR* t) {              // our own text in the h
 }
 static void uMenu(u8* w, const u8* pl) {
     static u8* shut; const int* at = uPlace(); int d = 999; u_cross = NULL; if (!at) { shut = NULL; u_near = -1; return; }
-    u8 *menu = AT(GUI(), 0x14 + 4 * BUILD_MENU, u8*), *b = NULL; for (int i = 0; i < BUTTONS && !b; i++) if (AT(BUTTON(menu, i), 0x30, u32) == T_TOWER && AT(BUTTON(menu, i), 0xC0, u8)) b = BUTTON(menu, i);
+    u8 *menu = AT(GUI(), 0x14 + 4 * BUILD_MENU, u8*), *b = NULL; for (int i = 0; i < BUTTONS && !b; i++) if (AT(BUTTON(menu, i), 0x30, u32) == T_TOWER && AT(BUTTON(menu, i), BT_SHOWN, u8)) b = BUTTON(menu, i);
     int close = closest(w, pl, at, NULL, 0, &d) && d < APART; u_near = close ? d : -1; if (!b) { shut = NULL; return; }
     if (close) {
-        if (AT(b, 0xB8, u8)) {
+        if (AT(b, BT_ON, u8)) {
             WCHAR t[120]; wsprintfW(t, TR(L"Too close to another lookout tower: %d fields, %d are needed", L"Za blisko innej wieży: %d pól, potrzeba %d"), d, APART); if (langNow()) wsprintfW(t, L"Za blisko innej wieży: %d %s, potrzeba %d", d, plCount(d, L"pole", L"pola", L"pól"), APART);
-            ENABLE(b, 0); uHint(b, t); shut = b; { const u8* q = b + 0x16C + 0x0C; note("build menu: tower shut, %d fields, hint of %d: %s", d, AT(q, 0x14, int), (int)(AT(q, 0x18, u32) > 15 ? AT(q, 4, const char*) : (const char*)q + 4)); }
+            ENABLE(b, 0); uHint(b, t); shut = b; { const u8* q = b + BT_HINT + 0x0C; note("build menu: tower shut, %d fields, hint of %d: %s", d, AT(q, 0x14, int), (int)(AT(q, 0x18, u32) > 15 ? AT(q, 4, const char*) : (const char*)q + 4)); }
         }
         if (shut == b) u_cross = b;
-    } else if (shut == b && !AT(b, 0xB8, u8)) { static const u32 id = T_TOWER; u8* type = TYPE_BY_ID(&id); ENABLE(b, 1); if (type) HINT(b, type + TYPE_NAME, 1); shut = NULL; }
+    } else if (shut == b && !AT(b, BT_ON, u8)) { static const u32 id = T_TOWER; u8* type = TYPE_BY_ID(&id); ENABLE(b, 1); if (type) HINT(b, type + TYPE_NAME, 1); shut = NULL; }
 }
 static void uCross(IDirect3DDevice9* dev, int sw, int sh) {     // a red cross over the icon, not while the mouse is there to read the hint
-    u8* b = u_cross; if (!b || !uPlace() || !AT(b, 0xC0, u8) || AT(b, 0x30, u32) != T_TOWER) return;
+    u8* b = u_cross; if (!b || !uPlace() || !AT(b, BT_SHOWN, u8) || AT(b, 0x30, u32) != T_TOWER) return;
     float w = AT(b, 0x1C, float) * sw, h = AT(b, 0x20, float) * sh, x = AT(b, 0x0C, float) * sw, y = AT(b, 0x10, float) * sh, m = w * 0.16f; OvState st; POINT c; RECT rc; HWND f = pnWindow();
     if (w < 20 || h < 20 || w > 200 || h > 200) return;
     w *= 0.875f; h *= 0.875f;                           // the picture itself
@@ -228,7 +229,7 @@ static u32 uHash(void) {
 }
 // The game's window of the tower gets longer: its frame is drawn without the lowest rows, and our part with the border goes there.
 #define CUT 200                                         // of the 224 rows of the frame's picture (uiMediumDialog.dds) that the game still draws
-#define FRAME_ROWS(w) (&AT((w), 0x214, float))          // [0] rows of the picture, [3] the same as the picture's own size
+#define FRAME_ROWS(w) (&AT((w), O(0x214, 0x1E4), float))          // [0] rows of the picture, [3] the same as the picture's own size
 static Art u_frame; static u8* u_cut; static float u_wasHigh, u_high;       // height as the game had it, height that it draws now
 static void uCut(u8* win) {                             // the window that is cut now, or NULL: all as the game had it
     if (u_cut && u_cut != win) { if (FRAME_ROWS(u_cut)[0] == CUT) { FRAME_ROWS(u_cut)[0] = FRAME_ROWS(u_cut)[3] = 224; WINDOW_RECT(u_cut)[5] = u_wasHigh; } u_cut = NULL; }
@@ -283,7 +284,7 @@ static void uFrame(void) {
     uCut(b ? win : NULL); pn.open = b != NULL;
     if (b && u_sh) {                                    // all of it on the screen
         float* r = WINDOW_RECT(win); pn.scale = pn.s.px ? pn.scale : (int)(r[4] * u_sw / 480 * 100 + 0.5f); float most = 1.0f - u_high - (float)P(pn.h ? pn.h : pn.baseH) / u_sh;
-        if (r[1] > most + 0.0005f && most > 0) { float at[2] = { r[0], most }; ((void (THISCALL*)(u8*, float*))0x00505980)(win + 0x250, at); ((void (THISCALL*)(u8*))0x004DC120)(win); }
+        if (r[1] > most + 0.0005f && most > 0) { float at[2] = { r[0], most }; ((void (THISCALL*)(u8*, float*))0x00505980)(win + O(0x250, 0x220), at); ((void (THISCALL*)(u8*))0x004DC120)(win); }
     }
     uMenu(w, pl);
 }

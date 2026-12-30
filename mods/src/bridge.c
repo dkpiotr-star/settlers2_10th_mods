@@ -19,7 +19,7 @@ S2_RUNTIME
 #define T_BOARD     120                                     // steps of the game for one board, see TICKS
 #define G_BOARDS    0xC5C945A3u
 #define STREETS()   AT(GAME(), 0x50, u8*)
-#define PLAYER(i)   (AT(GAME(), GAME_PLAYERS, u8*) + 4 + (i) * 0x1F4)
+#define PLAYER(i)   (AT(GAME(), GAME_PLAYERS, u8*) + 4 + (i) * PLAYER_SIZE)
 #define MAP_W       (*(int*)0x006C0BF0)
 #define FIELD_BITS(p) (AT(AT(AT(GAME(), 0x34, u8*), 0x18, u8*), 0x0C, u32*)[(p)[1] * MAP_W + (p)[0]])
 #define WATER(p)    (FIELD_BITS(p) >> 2 & 1)
@@ -50,7 +50,7 @@ static int price(u8* s) { return length(s) * PER_FIELD; }
 __attribute__((used)) void __cdecl wants(int player, int kind) { if (player >= 0 && player < 8) g_want[player] = kind == 2; if (g_log) { char t[60]; wsprintfA(t, "player %d draws, kind %d", player, kind); say(t); } }
 __asm__(".globl _brStart\n_brStart:\n movl 0x18(%esi), %eax\n pushal\n pushl %eax\n pushl 4(%edi)\n call _wants\n addl $8, %esp\n popal\n testl %eax, %eax\n ret\n");
 __attribute__((used)) void __cdecl finished(int player, int waterway) { g_make = waterway && player >= 0 && player < 8 && g_want[player]; if (player >= 0 && player < 8) g_want[player] = 0; }
-__asm__(".globl _brDone\n_brDone:\n movb 0x33(%eax), %cl\n pushal\n movzbl %cl, %ecx\n pushl %ecx\n pushl 4(%edi)\n call _finished\n addl $8, %esp\n popal\n xorl %ebx, %ebx\n ret\n");
+__asm__(".globl _brDone\n_brDone:\n " O_("movb 0x33(%eax), %cl\n pushal\n movzbl %cl, %ecx\n", "movb 0x33(%eax), %al\n pushal\n movzbl %al, %ecx\n") " pushl %ecx\n pushl 4(%edi)\n call _finished\n addl $8, %esp\n popal\n xorl %ebx, %ebx\n ret\n");
 extern void brStart(void), brDone(void), brSplit(void);
 static u8* THISCALL newStreet(u8* s, u32 a, u32 b, u32 c, u32 flag) {
     ((u8* (THISCALL*)(u8*, u32, u32, u32, u32))0x00534BD0)(s, a, b, c, flag);
@@ -226,8 +226,8 @@ static void __cdecl draw(IDirect3DDevice9* d, int w, int h) {
 // ---- the button: a small box at the right edge of the game's window of a flag, which has no room for a sixth picture ----
 // It starts the drawing of a waterway, only the kind sent with the order is 2 instead of 1.
 #define FLAG_DRAW   0x00669AE0                              // how the game draws the window of a flag
-#define SCREEN(win) AT(win, 0x688, u8*)
-#define PICKED(win) (&AT(SCREEN(win), 0x2FF0, int))         // the field of the flag
+#define SCREEN(win) AT(win, O(0x688, 0x5FC), u8*)
+#define PICKED(win) (&AT(SCREEN(win), SCREEN_FLAG, int))         // the field of the flag
 #define START_ROAD(win, kind) (((void (THISCALL*)(u8*, int))0x00489D60)(SCREEN(win), (kind)))
 #define CLOSE_FLAG(win) (((void (THISCALL*)(u8*))0x004C4B70)(win))
 #define FIELD_STEP(p, dir) (((void (THISCALL*)(int*, int, int, int))0x00539240)((p), (dir), 1, 0))
@@ -261,7 +261,7 @@ static int paintBox(void) {                                 // 0 no water, 1 rea
 static void THISCALL drawFlag(u8* win) {
     ((void (THISCALL*)(u8*))g_flagDraw)(win); g_win = NULL;
     if (!g_dev || !GAME() || !AT(GAME(), GAME_WORLD, u8*) || !SCREEN(win) || !MAP_W) return;
-    float* r = &AT(win, 0x12C, float); if (!g_size) { g_size = (int)(r[4] * g_sw / 304 * 100 + 0.5f); if (g_size < 40) g_size = 40; if (g_size > 300) g_size = 300; }
+    float* r = &AT(win, WINDOW_PLACE, float); if (!g_size) { g_size = (int)(r[4] * g_sw / 304 * 100 + 0.5f); if (g_size < 40) g_size = 40; if (g_size > 300) g_size = 300; }
     int x = (int)(r[0] * g_sw + 0.5f) + Z(286), y = (int)(r[1] * g_sh + 0.5f) + Z(23), w = Z(BOX_W), h = Z(BOX_H); if (x + w > g_sw) x = (int)(r[0] * g_sw + 0.5f) - w + 1;
     HWND f = GetForegroundWindow(); DWORD pid = 0; POINT c; RECT rc; g_win = win; g_ready = atShore(PICKED(win));
     if (f && (GetWindowThreadProcessId(f, &pid), pid == GetCurrentProcessId()) && GetCursorPos(&c) && ScreenToClient(f, &c) && GetClientRect(f, &rc) && rc.right > 0 && rc.bottom > 0) { int mx = c.x * g_sw / rc.right, my = c.y * g_sh / rc.bottom; g_hover = mx >= x && my >= y && mx < x + w && my < y + h; }

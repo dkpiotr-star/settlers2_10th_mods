@@ -24,7 +24,7 @@ static const struct { u32 type, good[2]; } KIND[] = {   // the first one is the 
 };
 #define KINDS ((int)(sizeof(KIND) / sizeof(KIND[0])))
 #define CMD_VTABLE  0x00662FC8
-#define CMD_COINS   0x0002000C
+#define CMD_COINS   CMD_NO(0x0C)
 #define MARK        0x5A5D0000u                         // in the upper half of the building number; 5A5A, 5A5B and 5A5C are taken
 #define B_RUNNING   0x260
 #define SET_RUNNING(b, on) (((void (THISCALL*)(u8*, int))0x005ED3F0)((b) + 0x258, (on)))     // off: also takes back the orders for goods
@@ -145,7 +145,7 @@ static int paint(IDirect3DDevice9* dev, const WCHAR* button, const WCHAR* text) 
 static void THISCALL drawWindow(u8* win) {
     ((void (THISCALL*)(u8*))g_was)(win);
     u8 *pl, *w = g_failed || !g_dev ? NULL : world(&pl), *b = w ? selected(w, pl) : NULL; if (!b || win != AT(GUI(), 0x14 + 4 * HOUSE_WINDOW, u8*)) return;
-    float* r = &AT(win, 0x12C, float); OvState st; WCHAR button[120], text[120]; HWND f = GetForegroundWindow(); DWORD pid = 0; POINT c; RECT rc;
+    float* r = &AT(win, WINDOW_PLACE, float); OvState st; WCHAR button[120], text[120]; HWND f = GetForegroundWindow(); DWORD pid = 0; POINT c; RECT rc;
     if (!g_scale) { g_scale = (int)(r[4] * g_sw / 480 * 100 + 0.5f); if (g_scale < 40 || g_scale > 300) { g_failed = 1; return; } }
     g_high = kindOf(b) ? 24 : 28; words(b, button, text); if (!paint(g_dev, button, text)) { g_failed = 1; return; }
     int x = (int)(r[0] * g_sw + 0.5f) + S(BX), y = (int)(r[1] * g_sh + 0.5f) + S(kindOf(b) ? BY_SHOP : BY); g_seen = 1; g_hover = 0;

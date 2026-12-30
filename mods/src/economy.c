@@ -10,14 +10,14 @@
 S2_RUNTIME
 #include "lang.h"
 
-#define CMD_DESTROY  0x00020003
+#define CMD_DESTROY  CMD_NO(0x03)
 #define B_WORKER     0xB8
 #define B_RUNNING    0x260
 #include "hasall.h"        // HAS_ALL: somebody works there, it is not stopped and has its goods
 #define TYPE_RADIUS  0xC8
 #define PLAYER_STOCK 0x114
 #define IN_STOCK(p, g) (((int (THISCALL*)(u8*, const u32*))0x004621E0)((p) + PLAYER_STOCK, &(u32){ (g) }))
-#define SECONDS()    AT(GAME(), 0x70, float)
+#define SECONDS()    AT(GAME(), GAME_SECONDS, float)
 #define MAP_W        (*(int*)0x006C0BF0)
 #define MAP_H        (*(int*)0x006C0BF4)
 #define STEP(p, dir) (((void (THISCALL*)(int*, int, int, int))0x00539240)((p), (dir), 1, 0))
@@ -154,9 +154,9 @@ static void look(u8* w, u8* pl) {
 }
 static u8* find(int i) { UniqueId id = { 0, 0, g_place[i].lo, g_place[i].hi }; return i < g_places && g_world ? FIND_BUILDING(g_world, &id) : NULL; }
 static void show(u8* b) {                               // as the game's own key "next military building": camera there, window open
-    u8* gui = ((u8* (*)(void))0x0047C4E0)(); u8* screen = gui ? AT(gui, 0xCC, u8*) : NULL; u8* view = AT(GAME(), GAME_VIEW, u8*); int* pos = &AT(b, B_POS, int); if (!screen || !view) return;
-    ((void (THISCALL*)(u8*))0x005A4E20)(view); ((void (THISCALL*)(u8*, u8*))0x005A4F60)(view, b); ((void (THISCALL*)(u8*))0x0047A760)(gui); ((void (THISCALL*)(u8*))0x00615E30)(screen + 0x3170);
-    ((void (THISCALL*)(u8*, int*))0x006182F0)(screen + 0x3170, pos); ((void (THISCALL*)(u8*, int*))0x00614710)(screen + 0x2FE0, pos); ((void (THISCALL*)(u8*, int, u8*))0x0047ACD0)(gui, 0x17, screen);
+    u8* gui = ((u8* (*)(void))0x0047C4E0)(); u8* screen = gui ? AT(gui, GUI_SCREEN, u8*) : NULL; u8* view = AT(GAME(), GAME_VIEW, u8*); int* pos = &AT(b, B_POS, int); if (!screen || !view) return;
+    ((void (THISCALL*)(u8*))0x005A4E20)(view); ((void (THISCALL*)(u8*, u8*))0x005A4F60)(view, b); ((void (THISCALL*)(u8*))0x0047A760)(gui); ((void (THISCALL*)(u8*))0x00615E30)(screen + SCREEN_CAMERA);
+    ((void (THISCALL*)(u8*, int*))0x006182F0)(screen + SCREEN_CAMERA, pos); ((void (THISCALL*)(u8*, int*))0x00614710)(screen + SCREEN_SELECT, pos); ((void (THISCALL*)(u8*, int, u8*))0x0047ACD0)(gui, 0x17, screen);
 }
 static void destroy(u32 lo, u32 hi) { struct { u32 v, type, id, slot, lo, hi; } c = { 0x00662FC8, CMD_DESTROY, NET_SENDER_ID(NET()), NET_SLOT(NET()), lo, hi }; NET_SEND(NET(), &c); }
 

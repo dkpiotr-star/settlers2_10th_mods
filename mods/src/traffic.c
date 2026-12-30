@@ -14,7 +14,7 @@ S2_RUNTIME
 #define MAP_H       (*(int*)0x006C0BF4)
 #define MAX_FIELDS  400000
 #define LIMIT       (*(int*)0x006C46F8)
-#define SECONDS()   AT(GAME(), 0x70, float)
+#define SECONDS()   AT(GAME(), GAME_SECONDS, float)
 #define EACH_FLAG(q, pl) for (u8 **q = AT(AT(GAME(), 0x50, u8*) + AT(pl, PLAYER_INDEX, int) * 16, 0x8C, u8**), **q##e = AT(AT(GAME(), 0x50, u8*) + AT(pl, PLAYER_INDEX, int) * 16, 0x90, u8**); q && q < q##e; q++)
 #define POS(f)      (&AT(f, 0x28, int))
 #define GOODS_AT(f) (AT(f, 0x8C, u8*) ? (int)(AT(f, 0x90, u8*) - AT(f, 0x8C, u8*)) / 32 : 0)
@@ -141,7 +141,7 @@ static void toWorst(u8* pl) {                           // the camera goes to th
         if (!hit) { if (k) { g_turn = 0; toWorst(pl); } else g_host->toast(TR(L"No goods waiting for long", L"Nigdzie towary nie czekają długo")); return; }
         under = best; last = at; pos = hit;
     }
-    g_turn++; ((void (THISCALL*)(u8*, int*))0x006182F0)(AT(((u8* (*)(void))0x0047C4E0)(), 0xCC, u8*) + 0x3170, pos);
+    g_turn++; ((void (THISCALL*)(u8*, int*))0x006182F0)(AT(((u8* (*)(void))0x0047C4E0)(), GUI_SCREEN, u8*) + SCREEN_CAMERA, pos);
 }
 // The game draws the goods at a flag in 6 heaps, one for each kind of good, with 6 places in each. For a good without a place (the 7th of
 // a kind, or a 7th kind) it takes the position from memory in front of its table: a random matrix, so a good as big as the map now and then.

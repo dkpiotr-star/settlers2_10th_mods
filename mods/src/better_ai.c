@@ -13,7 +13,7 @@
 #include "lang.h"
 S2_RUNTIME
 
-#define RULES_VERSION 117                                    // raise whenever a decision changes: part of the check code
+#define RULES_VERSION 128                                    // raise whenever a decision changes: part of the check code
 
 enum {
     GAME_AI = 0x58, WORLD_BUILDINGS_BEGIN = 0x08, WORLD_BUILDINGS_END = 0x0C,
@@ -74,7 +74,7 @@ static int usesNet(u8* pl);
 static u32 g_code; static u8* g_world; static int g_toastIn;
 
 // ---- what the rules look at ----
-static u8* player(int i) { return AT(GAME(), GAME_PLAYERS, u8*) + 4 + i * 0x1F4; }
+static u8* player(int i) { return AT(GAME(), GAME_PLAYERS, u8*) + 4 + i * PLAYER_SIZE; }
 static u8* aiOf(u8* pl) {                                   // NULL: not a computer player
     if (!pl) return NULL;
     int i = AT(pl, PLAYER_INDEX, int); u8* s = AT(GAME(), GAME_AI, u8*);
@@ -178,7 +178,7 @@ static void census(u8* pl, Census* c) {
 // What an AI has achieved toward generals. Without any progress for some minutes it sees no chance and fights with what
 // it has. Not in savegames: starts again after loading, on all computers of a network game alike.
 static struct { u32 world; float when, seen; int score; } g_progress[8]; static int g_reset;
-static float now(void) { return AT(GAME(), 0x70, float); }
+static float now(void) { return AT(GAME(), GAME_SECONDS, float); }
 static int soldiersInStock(u8* pl, int rank) { return goods(pl, ((u32* (THISCALL*)(u8*, int))0x0043D300)(((u8* (*)(void))0x00435C70)() + 0xAC, rank)[0]); }
 static int coins(u8* pl) { int n = goods(pl, GOOD_COIN); EACH_FORT(b, pl) n += STOCK_COUNT(*b, &(u32){ GOOD_COIN }); return n; }
 static void watchSites(u8* pl, int fresh);
@@ -522,8 +522,8 @@ static const char* typeNameOf(u32 type) {
 // and so leaves many sites without a road for minutes or for ever. Here a new site gets its road at once: to that flag
 // or road field from which the way to a warehouse is short, the new road included.
 #define STREETS()           AT(GAME(), 0x50, u8*)
-#define FLAG_ALLOWED(at, pl) (((int (THISCALL*)(u8*, int*, u8*, int))0x00468720)(AT(GAME(), 0x24, u8*), (at), (pl), 0) & 0xFF)
-#define ROAD_ALLOWED(at, pl) (((int (THISCALL*)(u8*, int*, u8*, int))0x00468200)(AT(GAME(), 0x24, u8*), (at), (pl), 0) & 0xFF)
+#define FLAG_ALLOWED(at, pl) (((int (THISCALL*)(u8*, int*, u8* MORE(int)))0x00468720)(AT(GAME(), 0x24, u8*), (at), (pl) MORE(0)) & 0xFF)
+#define ROAD_ALLOWED(at, pl) (((int (THISCALL*)(u8*, int*, u8* MORE(int)))0x00468200)(AT(GAME(), 0x24, u8*), (at), (pl) MORE(0)) & 0xFF)
 #define SET_FLAG(pl, at)    (((u8* (THISCALL*)(u8*, u8*, int*))0x00531800)(STREETS(), (pl), (at)))
 #define ROAD_FIELDS 65536
 #define MAX_FLAGS   1500
@@ -721,7 +721,7 @@ static int roadCanReach(u8* pl, int x, int y) {
             int bx = AT(*b, B_POS, int), by = AT(*b, B_POS + 4, int);
             for (int v = by - 2; v <= by + 2; v++) for (int u = bx - 2; u <= bx + 2; u++) {
                 int at[2] = { u, v }, i = v * width + u;
-                if (u < 0 || v < 0 || u >= width || v >= height || reach[i] || !(((int (THISCALL*)(u8*, int*, u8*, int))0x00468200)(rules, at, pl, 0) & 0xFF)) continue;
+                if (u < 0 || v < 0 || u >= width || v >= height || reach[i] || !(((int (THISCALL*)(u8*, int*, u8* MORE(int)))0x00468200)(rules, at, pl MORE(0)) & 0xFF)) continue;
                 reach[i] = 1; queue[n++] = i;
             }
         }
@@ -731,7 +731,7 @@ static int roadCanReach(u8* pl, int x, int y) {
             for (int j = 0; j < 6; j++) {
                 int u = near6[j][0], v = near6[j][1], i = v * width + u;
                 if (u < 0 || v < 0 || u >= width || v >= height || reach[i] || owner[i] != me) continue;
-                if (!(((int (THISCALL*)(u8*, int*, u8*, int))0x00468200)(rules, near6[j], pl, 0) & 0xFF)) continue;
+                if (!(((int (THISCALL*)(u8*, int*, u8* MORE(int)))0x00468200)(rules, near6[j], pl MORE(0)) & 0xFF)) continue;
                 reach[i] = 1; queue[n++] = i;
             }
         }
@@ -1487,6 +1487,7 @@ static void orderWood(u8* a) {                              // orders for both, 
 // The original AI follows a clock: stone and boards, weapons and beer after 5 minutes, donkeys after 13, coins after 20.
 // Now each goal follows from the state of the country. Module: +4 AI, +0xC step (part of savegames; 0..4 are the game's own).
 enum { STEP_BASICS = 1, STEP_WEAPONS = 2, STEP_DONKEYS = 3, STEP_DONE = 4, STEP_COINS = 5, STEP_ARMED = 6, STEP_ARMED_NO_GOLD = 7, STEP_DONE_NO_GOLD = 8 };
+#define AI_SWITCH(a, at) O(AT((a), (at), u8), 1)            // orders for wood, coins, goals: scripts of the campaign of Vikings can switch them off
 static u8* home(u8* a) {                                    // the headquarters' place in the AI's tree of needs
     u8* cells = AT(a, AI_CELL_SYSTEM, u8*); u8** first = AT(cells, 0x10, u8**);
     if (first == AT(cells, 0x14, u8**)) return NULL;
@@ -1535,7 +1536,7 @@ static void nextGoal(u8* a, int* step) {
         if (fishNearby(a)) atLeast(a, top, G_FISH, 2);
     } else atLeast(a, top, G_WOOD, GENE(pl, FIRST_WOODCUTTERS));
     if (*step == STEP_DONE) return;
-    int boards = goods(pl, G_BOARDS), wantsCoins = AT(set, 0x28, int) != 0 && AT(a, 0x95, u8) == 1, gold = 0, weapons = 0; Deposits g = { 0, 0, 0, 0 };
+    int boards = goods(pl, G_BOARDS), wantsCoins = AT(set, 0x28, int) != 0 && AI_SWITCH(a, 0x95), gold = 0, weapons = 0; Deposits g = { 0, 0, 0, 0 };
     if (wantsCoins && *step != STEP_ARMED) { g = deposits(a, G_GOLD); gold = hasGold(&g); }
     switch (*step) {
     case STEP_BASICS:
@@ -1566,8 +1567,8 @@ static void THISCALL goalsHook(u8* m) {
     if (g_reset) { for (int i = 0; i < 8; i++) { g_progress[i].world = 0; g_try[i].world = 0; g_flood[i].world = 0; for (int k = 0; k < SITES; k++) g_site[i][k].id = 0; for (int k = 0; k < BAD; k++) g_bad[i][k].until = 0; } g_reset = 0; }
     watchProgress(AT(a, AI_PLAYER, u8*));
     if (PLAIN_AI(a)) { if (g_keepSteps) example(AT(a, AI_PLAYER, u8*)); ((void (THISCALL*)(u8*))0x006021E0)(m); return; }
-    if (C.orders && AT(a, 0x94, u8)) orderWood(a);
-    if (AT(a, 0x96, u8) && *step >= STEP_BASICS) nextGoal(a, step);
+    if (C.orders && AI_SWITCH(a, 0x94)) orderWood(a);
+    if (AI_SWITCH(a, 0x96) && *step >= STEP_BASICS) nextGoal(a, step);
     int keep = *step;
     if (keep >= STEP_BASICS) *step = STEP_DONE;             // the rest of the original: more stone and boards when they run low
     ((void (THISCALL*)(u8*))0x006021E0)(m);
@@ -1684,7 +1685,7 @@ static u8* ownerOf(u8* order) {
         u8* a = AT(s, AI_PLAYERS + 4 * i, u8*);
         if (!a || !AT(a, AI_ACTIVE, u8)) continue;
         u8 *con = AT(a, AI_CONSTRUCTION, u8*), *cells = AT(a, AI_CELLS, u8*);
-        if (order == cells + 0xC8 || order == cells + 0x54 || order == cells + 0x104 || order == con + 0x154 || order == con + 0x1DC || order == con + 0x224) return AT(a, AI_PLAYER, u8*);
+        if (order == cells + 0xC8 || order == cells + 0x54 || order == cells + O(0x104, 0x100) || order == con + 0x154 || order == con + 0x1DC || order == con + 0x224) return AT(a, AI_PLAYER, u8*);
     }
     return NULL;
 }
@@ -1867,9 +1868,14 @@ static int campCount(u8* pl) { int n = 1 + recruits(pl) / GENE(pl, RECRUITS_PER_
 // in a camp is a general, the whole camp is emptied at once and filled with privates again; the generals go to the forts at the
 // border, or to the warehouse nearest to it, which takes only generals.
 #define DEPOT_RESERVE 0x3C8                                 // int[5]: soldiers of each rank that stay in a headquarters
+#ifdef S2_BASE                                              // the base game does this inside its command
+#define TURN_AWAY(w, b, good, on) turnAway((b), (good), (on))
+static void turnAway(u8* b, u32 good, int on) { AT(((u8* (THISCALL*)(u8*, const u32*))BASE_AT(0x005E20F0))(b + 0x3E0, &good), 5, u8) = (u8)on; if (on == 1) AT(b, 0xAC, u8) = 0; }
+#else
 #define TURN_AWAY(w, b, good, on) (((void (THISCALL*)(u8*, u8*, u32, int))0x005E0D20)((w), (b), (good), (on)))      // the warehouse takes no more of it and sends away what it has
-#define CAN_UPGRADE(b) (((int (THISCALL*)(u8*))0x005EB520)((b) + 0x53C) & 0xFF)
-#define UPGRADE(b)     (((void (THISCALL*)(u8*))0x005EB230)((b) + 0x53C))
+#endif
+#define CAN_UPGRADE(b) (((int (THISCALL*)(u8*))0x005EB520)((b) + O(0x53C, 0x534)) & 0xFF)
+#define UPGRADE(b)     (((void (THISCALL*)(u8*))0x005EB230)((b) + O(0x53C, 0x534)))
 static struct { u32 world; float next, upgraded; int home[2], ahead[2], gold; struct { int x, y; float since; } out[8]; } g_drill[8];
 static int rankGood(int r) { return (int)((u32* (THISCALL*)(u8*, int))0x0043D300)(((u8* (*)(void))0x00435C70)() + 0xAC, r)[0]; }
 static int campWorth(u8* pl, u8* b) { int p = AT(pl, PLAYER_INDEX, int) & 7, d = g_drill[p].world == AT(GAME(), GAME_WORLD, u32) ? away(g_drill[p].home[0], g_drill[p].home[1], &AT(b, B_POS, int)) : 0; return limitOf(b) * 8 - d; }
@@ -2383,12 +2389,13 @@ typedef struct { u32 vtable; int x, y; } AICell;
 // give one or two men. Here each enemy fort is worth more the more men the own forts could send to it once they are full, counted by
 // the rule of the game (same land, the way at most twice the distance), against those who guard it. Also: raids go on against the
 // player whose catapults have to be stopped.
+#define B_ATTACKERS 0x390
+#include "attack.h"
 static int couldSend(u8* pl, u8* f) {
     int n = 0, wide = *(int*)0x006C0BF0; int* land = AT(AT(AT(GAME(), 0x34, u8*), 0x2C, u8*), 0x1C, int*), *to = &AT(f, B_POS, int);
     EACH_FORT(b, pl) if (finished(*b) && !AT(AT(*b, B_TYPE, u8*), TYPE_IS_DEPOT, u8)) {
         int* at = &AT(*b, B_POS, int); int d = ((int (THISCALL*)(int*, int*))0x00539150)(to, at), most = limitOf(*b) - 1; if (d >= 24 || most < 1 || land[at[1] * wide + at[0]] != land[to[1] * wide + to[0]]) continue;
-        int from[8], goal[8]; void* (__cdecl* node)(int*, int, int) = (void* (__cdecl*)(int*, int, int))0x00464370;      // the way counts its fields from one
-        if (((int (THISCALL*)(u8*, void*, void*))0x005F1E00)(AT(GAME(), 0x44, u8*) + 0x64, node(goal, to[0], to[1]), node(from, at[0], at[1])) > 2 * d) continue;
+        if (wayBetween(f, *b) > 2 * d) continue;
         n += d <= 12 ? most : most * (36 - d) / 24;
     }
     return n;
@@ -2438,8 +2445,6 @@ static float g_retarget[8];
 // for each building, while dozens of generals look on. Here the attack starts with the building that is easiest to win, and while
 // it runs up to WAVES more of the same enemy nearby are attacked as well, each only with WAVE_ODDS tenths of the strength of those
 // who defend it. A building that was attacked in the last twenty minutes and still stands needs WAVE_AGAIN tenths more each time.
-#define B_ATTACKERS 0x390
-typedef struct { int counts[8]; float odds[100]; } Odds;    // odds[n]: strength of the first n attackers against the defenders and their helpers
 static struct { u32 world; float next, told, raid; int n; struct { int x, y, times; float at; } tried[16]; } g_waves[8];
 static int attackersAt(u8* b) { return (int)(AT(b, B_ATTACKERS + 4, u32) - AT(b, B_ATTACKERS, u32)) >> 2; }
 static int triedAt(int p, u8* b, int again) {               // how often this building was attacked lately; again: once more now
@@ -2471,7 +2476,7 @@ static int strike(u8* pl, u8* enemy, int x, int y, int reach, int most, int* fir
         dist[i] = d; fort[i] = *b;
     }
     for (int i = 0; i < n && begun < most; i++) {
-        int all, k = 1; if (!(((int (THISCALL*)(u8*, u8*, u8*, int, int, Odds*))0x00464CC0)(AT(GAME(), 0x54, u8*), pl, fort[i], 1, 1, &o) & 0xFF)) { none++; continue; }
+        int all, k = 1; if (!(oddsOf(pl, fort[i], &o) & 0xFF)) { none++; continue; }
         all = o.counts[5] + o.counts[7]; if (all > 99) all = 99;
         float want = (float)(GENE(pl, WAVE_ODDS) + triedAt(p, fort[i], 0) * GENE(pl, WAVE_AGAIN)) * 0.1f;
         while (k <= all && o.odds[k] < want) k++;
@@ -2526,7 +2531,7 @@ static void raid(u8* pl) {
         u8* e = AT(*b, B_PLAYER, u8*); if (!e || e == pl || !IS_ENEMY(pl, e) || (stop >= 0 && stop != AT(e, PLAYER_INDEX, int))) continue;
         need = prey[AT(e, PLAYER_INDEX, int) & 7] ? GENE(pl, FINISH_ODDS) : basic; if (!need || AT(*b, B_ENEMY_DIST, int) > 30 || attackersAt(*b) || !(((int (THISCALL*)(u8*))0x005EAC50)(*b + 0x364) & 0xFF)) continue;
         if (!GENE(pl, BLIND) && !seen[AT(*b, B_POS + 4, int) * *(int*)0x006C0BF0 + AT(*b, B_POS, int)] && AT(*b, B_ENEMY_DIST, int) > 12) continue;
-        if (!(((int (THISCALL*)(u8*, u8*, u8*, int, int, Odds*))0x00464CC0)(AT(GAME(), 0x54, u8*), pl, *b, 1, 1, &o) & 0xFF)) continue;
+        if (!(oddsOf(pl, *b, &o) & 0xFF)) continue;
         int k = 1, n = o.counts[5] + o.counts[7], tried = triedAt(p, *b, 0); if (n > 99) n = 99;
         if (n < 1) continue;
         float want = (float)(need + tried * GENE(pl, WAVE_AGAIN)) * 0.1f, value;
@@ -2572,6 +2577,7 @@ static void THISCALL attackHook(u8* m) {
 // The game knows the odds for one, two, three... attackers and sends the smallest number that should just do. With twenty-six
 // generals at the target four of them went, and the next four ten minutes later. But all at once is a waste as well: the own forts
 // stand empty and the way back is long. SEND: so many percent of the number that should do (100: as the game, 1000: nearly all).
+extern void sendStub(void);
 int __stdcall attackers(u8* m, int enough, int all) {
     u8* a = AT(m, MOD_AI, u8*); if (enough > all) enough = all;
     if (PLAIN_AI(a)) return enough;
@@ -2581,8 +2587,23 @@ int __stdcall attackers(u8* m, int enough, int all) {
     char t[70]; wsprintfA(t, "sends %d of %d, %d would do", n, all, enough); say(AT(a, AI_PLAYER, u8*), t, NULL);
     return n;
 }
+#ifdef S2_BASE                                              // ebx: the number that would do, eax: all, edi: 0 sends that number, 1 twice as many, 2 all of them
+__attribute__((used)) int __stdcall attackersBase(u8* m, int enough, int all, int mode) {
+    int n = mode == 0 ? enough : mode == 1 ? 2 * enough : all; if (n > all) n = all;
+    return PLAIN_AI(AT(m, MOD_AI, u8*)) ? n : attackers(m, enough, all);
+}
+__asm__(".globl _sendStub\n_sendStub:\n pushl %edi\n pushl %eax\n pushl %ebx\n pushl %ebp\n call _attackersBase@16\n ret\n");
+static int sendMore(void) {
+    u8 c[24]; memset(c, 0x90, sizeof(c)); c[0] = 0xE8; AT(c, 1, u32) = (u32)sendStub - (BASE_AT(0x00605682) + 5); c[5] = 0xEB; c[6] = 17;
+    return g_host->sameBytes(BASE_AT(0x00605682), "\x75\x08\x3B\xD8\x73\x12\x8B\xC3\xEB\x0E\x83\xFF\x01\x75\x09\x8D\x0C\x1B\x3B\xC8\x73\x02\x8B\xC1", 24) && g_host->writeCode(BASE_AT(0x00605682), c, 24);
+}
+#else
 __asm__(".globl _sendStub\n_sendStub:\n pushl %esi\n pushl %ecx\n pushl %ebx\n call _attackers@12\n movl %eax,%ecx\n ret\n");
-extern void sendStub(void);
+static int sendMore(void) {
+    u8 c[6] = { 0xE8, 0, 0, 0, 0, 0x90 }; AT(c, 1, u32) = (u32)sendStub - (0x0061259D + 5);
+    return g_host->sameBytes(0x0061259D, "\x3B\xCE\x72\x02\x8B\xCE", 6) && g_host->writeCode(0x0061259D, c, 6);
+}
+#endif
 
 // ---- start ----
 static void __cdecl frame(void) {                           // shows the check code: must be the same for everyone in a network game
@@ -2603,6 +2624,16 @@ static int patchCall(u32 at, u32 old, void* to, u8 op) {    // redirects a call 
 }
 // Two crashes of the game itself: a person whose road is gone, and a flag whose building is gone. Both are passed over now.
 static int THISCALL noRoadHook(u8* m, u8* person, u8* road) { return road ? ((int (THISCALL*)(u8*, u8*, u8*))0x004EC260)(m, person, road) : 1; }
+// Who works beside the lower or upper edge of the map looks one row beyond it, and the game reads memory that is not the map:
+// mostly garbage, sometimes a crash at 0x005E1C84 (50_Eldorado, a woodcutter at y = 2). There is no building outside the map.
+static u8* THISCALL edgeHook(u8* world, void* what, const int* pos) {
+    return pos[1] < 0 || pos[1] >= *(int*)0x006C0BF4 ? NULL : ((u8* (THISCALL*)(u8*, void*, const int*))0x005E1C60)(world, what, pos);
+}
+// A building site is taken off the list of its area, but the computer player has given up that area: crash at 0x006096D3 (MegaWege
+// after 18 minutes). An empty area stands in for it, so that everything else about the site is still tidied up.
+static void THISCALL noAreaHook(u8* area, u8* site) {
+    static u8 none[0x100]; ((void (THISCALL*)(u8*, u8*))0x005FF860)(area ? area : none, site);
+}
 static u8* THISCALL noHouseHook(u8* at) { return (u32)at < 0x1000 ? NULL : ((u8* (THISCALL*)(u8*))0x005FE240)(at); }
 static int option(const WCHAR* key, int standard, int lo, int hi) {
     int v = GetPrivateProfileIntW(L"BetterAI", key, standard, g_host->ini);
@@ -2637,7 +2668,7 @@ __declspec(dllexport) void __cdecl S2AIGenes(int p, const char* s) {     // from
 // ---- the learned opponent in the menu ----
 // A 4th choice next to weak, normal and strong. Needs two changed data files, which lie in s2mods\data: the opponent's
 // script and the picture with its icon. The numbers it plays with are in s2mods\learned_ai.ini.
-__asm__(".globl _iconStub\n_iconStub:\n cmpl $3, %eax\n movl $748, %edx\n je 1f\n leal (%eax,%eax,2), %edx\n shll $4, %edx\n addl $520, %edx\n1: ret\n");      // eax: choice, edx: x of the icon
+__asm__(".globl _iconStub\n_iconStub:\n cmpl $3, %eax\n movl $748, %edx\n je 1f\n leal (%eax,%eax,2), %edx\n shll $4, %edx\n addl $520, %edx\n1:" O_("", " movl %edx, %eax\n") " ret\n");      // eax: choice; x of the icon: edx, in the base game eax
 extern void iconStub(void);
 static void readLearned(void) {
     static const WCHAR* const names[GENE_COUNT] = {
@@ -2656,12 +2687,19 @@ static int isFile(const WCHAR* name) {
     WCHAR path[MAX_PATH * 2]; lstrcpyW(path, g_host->modDir); lstrcatW(path, name);
     DWORD a = GetFileAttributesW(path); return a != INVALID_FILE_ATTRIBUTES && !(a & FILE_ATTRIBUTE_DIRECTORY);
 }
+#ifdef S2_BASE
+#define ICON_AT  BASE_AT(0x004DFE52)
+#define ICON_WAS "\x8D\x04\x40\xC1\xE0\x04\x6A\x0B\x05\x08\x02\x00\x00"
+#else
+#define ICON_AT  0x004EA23C
+#define ICON_WAS "\x8D\x14\x40\xC1\xE2\x04\x6A\x0B\x81\xC2\x08\x02\x00\x00"
+#endif
 static int addOpponent(void) {
     static const u8 level[] = { 0x8B, 0x00, 0x40, 0x83, 0xF8, 0x04, 0x76, 0x05, 0xB8, 0x01, 0, 0, 0, 0xEB, 0x16 };        // number = choice + 1, was: 1 for all unknown choices
-    u8 c[14] = { 0xE8, 0, 0, 0, 0, 0x6A, 0x0B, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90 }; AT(c, 1, u32) = (u32)iconStub - (0x004EA23C + 5);
-    if (!g_host->sameBytes(0x004EA23C, "\x8D\x14\x40\xC1\xE2\x04\x6A\x0B\x81\xC2\x08\x02\x00\x00", 14) || !g_host->sameBytes(0x004E97A7, "\xB9\x03\x00\x00\x00\xF7\xF9", 7) ||
+    u8 c[14] = { 0xE8, 0, 0, 0, 0, 0x6A, 0x0B, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90 }; AT(c, 1, u32) = (u32)iconStub - (ICON_AT + 5);
+    if (!g_host->sameBytes(ICON_AT, ICON_WAS, sizeof(ICON_WAS) - 1) || !g_host->sameBytes(0x004E97A7, "\xB9\x03\x00\x00\x00\xF7\xF9", 7) ||
         !g_host->sameBytes(0x0044B946, "\x8B\x08\x83\xE9\x00\xB8\x01\x00\x00\x00\x74\x14\x49\x74\x0A\x49", 16)) return 0;
-    return g_host->writeCode(0x0044B946, level, sizeof(level)) && g_host->writeCode(0x004EA23C, c, 14) && g_host->writeCode(0x004E97A8, "\x04", 1);
+    return g_host->writeCode(0x0044B946, level, sizeof(level)) && g_host->writeCode(ICON_AT, c, sizeof(ICON_WAS) - 1) && g_host->writeCode(0x004E97A8, "\x04", 1);
 }
 
 __declspec(dllexport) int __cdecl S2ModInit(const S2Host* host) {
@@ -2711,11 +2749,10 @@ __declspec(dllexport) int __cdecl S2ModInit(const S2Host* host) {
               patchCall(0x005E8482, 0x005ECBE0, (void*)dispatchStub, 0xE8) && patchCall(0x005E8986, 0x005E8310, (void*)supplierHook, 0xE8) && patchCall(0x005E8F10, 0x005E8920, (void*)requestStub, 0xE8) && patchCall(0x006013F7, 0x006010E0, (void*)soldiersHook, 0xE8) && patchCall(0x00601417, 0x006010E0, (void*)soldiersHook, 0xE8) && host->writeCode(0x005F540B, c, 10);
     }
     ok &= patchCall(0x005DBFDF, 0x004EC260, (void*)noRoadHook, 0xE8) && patchCall(0x005E1D33, 0x005FE240, (void*)noHouseHook, 0xE8);
+    ok &= patchCall(0x006085D2, 0x005FF860, (void*)noAreaHook, 0xE8);
+    ok &= patchCall(0x005E1D77, 0x005E1C60, (void*)edgeHook, 0xE8) && patchCall(0x005E1ED7, 0x005E1C60, (void*)edgeHook, 0xE8) && patchCall(0x005E203C, 0x005E1C60, (void*)edgeHook, 0xE8) && patchCall(0x005E22D4, 0x005E1C60, (void*)edgeHook, 0xE8) && patchCall(0x005E23EE, 0x005E1C60, (void*)edgeHook, 0xE8);
     if (C.attack) ok &= patchCall(0x00610A1C, 0x006120C0, (void*)attackHook, 0xE9) && patchCall(0x00610A13, 0x00613FA0, (void*)chooseHook, 0xE8);
-    if (C.attack) {
-        u8 c[6] = { 0xE8, 0, 0, 0, 0, 0x90 }; AT(c, 1, u32) = (u32)sendStub - (0x0061259D + 5);
-        ok &= host->sameBytes(0x0061259D, "\x3B\xCE\x72\x02\x8B\xCE", 6) && host->writeCode(0x0061259D, c, 6);
-    }
+    if (C.attack) ok &= sendMore();
     if (opponent) { opponent = addOpponent(); host->log("better_ai", opponent ? "learned opponent: 4th choice in the menu" : "WARNING: no learned opponent, game code differs"); }
     // A bug of the original game: the search for the ground under an object also reads the row above the last one. An object at the
     // upper edge of a large map then crashes the game. The loop ends one row earlier now, as it does for the columns.
