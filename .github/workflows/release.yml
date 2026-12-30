@@ -50,7 +50,7 @@ jobs:
       - name: Publish
         run: |
           V="${GITHUB_REF_NAME#v}"
-          printf '%s\n' "Download **S2_mods.zip** below, then follow the [installation](https://github.com/$GH_REPO#installation)." "" "Needs The Settlers II 10th Anniversary with Vikings, build 11758, Gold Edition. What is new: \`README.txt\` in the package." "" "GitHub built this file from the sources of this version ([log](https://github.com/$GH_REPO/actions/runs/$GITHUB_RUN_ID))." "" "SHA-256: \`$(sha256sum S2_mods.zip | cut -c1-64)\`" > notes.md
+          printf '%s\n' "Download **S2_mods.zip** below, then follow the [installation](https://github.com/$GH_REPO#installation)." "" "Needs The Settlers II 10th Anniversary: Vikings (build 11758, Gold Edition) or the base game (build 11757, GOG or Gold Edition). What is new: \`README.txt\` in the package." "" "GitHub built this file from the sources of this version ([log](https://github.com/$GH_REPO/actions/runs/$GITHUB_RUN_ID))." "" "SHA-256: \`$(sha256sum S2_mods.zip | cut -c1-64)\`" > notes.md
           if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" S2_mods.zip --clobber
             gh release edit "$GITHUB_REF_NAME" --notes-file notes.md
