@@ -3,7 +3,7 @@
 //
 // The sources name the places of Vikings. tools/build.py builds every mod a second time for the base game, with S2_BASE defined: it
 // writes the base game's address, from mods/base_11757.txt, in place of each address, and the base game's bytes in place of the
-// expected ones. What else differs stands here or at its place as O(vikings, base). BASE_AT(address) is left as it is.
+// expected ones. The program GOG sells is the same base game with its code at other places: a third build, mods/gog_11757.txt, S2_GOG. What else differs stands here or at its place as O(vikings, base). BASE_AT(address) is left as it is.
 //
 // A mod is a 32-bit DLL in bin\s2mods\ that exports:   int __cdecl S2ModInit(const S2Host* host);
 // It is loaded by d3d9.dll in the first frame, in the game's own thread. Return 1 = active, 0 = stay off.

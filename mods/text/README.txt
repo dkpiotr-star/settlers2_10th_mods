@@ -1,11 +1,11 @@
-S2 mods 1.8.0 - The Settlers II 10th Anniversary, Gold Edition: Vikings (S2DNG_addon.exe 11758) and the base game (S2DNG.exe 11757)
+S2 mods 1.8.1 - The Settlers II 10th Anniversary: Vikings (S2DNG_addon.exe 11758, Gold Edition) and base game (S2DNG.exe 11757, GOG or Gold)
 Replaces all older versions.
 
-NEW IN 1.8.0: the mods work in the base game, too (S2DNG.exe 11757, Gold Edition). It is the same package: it sees by itself which of
-the two programs you start. Own maps with a Viking country can only be played with the Vikings add-on. In a network game everybody
-needs the same program and 1.8.0. The base game sold by GOG is another file with the same number 11757: the mods stay off in it.
-Two crashes of the game itself are fixed: one when somebody works at the upper or lower edge of the map, one when a computer player
-gives up land with a building site.
+NEW IN 1.8.1: the mods work in the base game, too: in the one sold by GOG and in the one of the Gold Edition (both S2DNG.exe 11757). It
+is the same package: it sees by itself which program you start. Own maps with a Viking country can only be played with the Vikings
+add-on. The extended map editor does not work with the editor from GOG yet. In a network game everybody needs the same program and
+1.8.1. Two crashes of the game itself are fixed: one when somebody works at the upper or lower edge of the map, one when a computer
+player gives up land with a building site.
 
 NEW IN 1.7.0: when catapults destroy a lookout tower, its explorer dies in 80 of 100 cases, and his spear is lost with him.
 If you demolish the tower yourself, he always comes back. The texts are in English unless you choose Polish. Everybody in a network
@@ -55,8 +55,8 @@ For all players: orders for donkeys nobody can deliver no longer hold up builder
 NEW IN 1.4: your locksmith works only while there is a tool order (key 8). The geologist tour is gone.
 
 INSTALLATION
-You need: The Settlers II 10th Anniversary, Gold Edition: with the add-on "Vikings" (build 11758), the base game (build 11757) or both
-(the exe files of the first disc releases and of GOG do not work: the mods stay off; SETUP.bat tells which one you have), and Python 3.9 or newer from python.org for step 4 (tick "Add python.exe to PATH").
+You need: The Settlers II 10th Anniversary: Vikings (build 11758, Gold Edition) or the base game (build 11757, GOG or Gold Edition)
+(the exe files of the first disc releases do not work: the mods stay off; SETUP.bat tells which one you have), and Python 3.9 or newer from python.org for step 4 (tick "Add python.exe to PATH").
 Made and tested with these patches, install them first: Community Patch 2.3 (https://github.com/S2-modders/Settlers-DNG-Patches),
 Widescreen Fix with Fog Fix 1.11 (link on the same page) and K. Rebalance Patch 1.2.0 (ModDB).
 1. Close the game and back up the "bin" folder.
@@ -65,7 +65,7 @@ Widescreen Fix with Fog Fix 1.11 (link on the same page) and K. Rebalance Patch 
 4. Double-click SETUP.bat there. It makes the new pictures, the 4th opponent and the map editor from your own game files, which takes
    about a minute, and changes no file of the game. Without this step the 4th opponent is missing.
 5. Start the game. bin\s2mods\s2mods.log must say "Vikings 11758 (Gold) found, hooks installed"
-   or "base game 11757 (Gold) found, hooks installed".
+   or "base game 11757 (GOG) found, hooks installed" or the same with "(Gold)".
 
 MAP EDITOR     EDITOR.bat starts Edytor+, the game's own editor with buildings, roads, players and goals. 
                Description: bin\s2mods\EDITOR.txt. Its maps start from Single player > Free game; not in network games.

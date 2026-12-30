@@ -60,7 +60,7 @@ static float level(u8* st) {                            // 0 unused, 0.4 normal,
     float jam = m / (LIMIT > 0 ? LIMIT : 6), v = b * 0.8f + jam * 0.6f; return v > 1 ? 1 : v;
 }
 static DWORD colour(float v, u32 alpha) {               // 0 blue, 0.4 green, 0.7 yellow, 1 red
-    static const DWORD c[] = { 0x3C8CF0, 0x34B4C8, 0x4CC850, 0xA8D040, 0xFFC820, 0xF86A18, 0xE01414 }; static const float at[] = { 0, 0.2f, 0.4f, 0.55f, 0.7f, 0.85f, 1.001f };
+    static const DWORD c[] = { 0x3C8CF0, 0x34B4C8, (DWORD)(0x4C << 16 | 0xC850), 0xA8D040, 0xFFC820, 0xF86A18, 0xE01414 }; static const float at[] = { 0, 0.2f, 0.4f, 0.55f, 0.7f, 0.85f, 1.001f };
     if (v < 0) v = 0;
     if (v > 1) v = 1;
     int i = 0; while (v >= at[i + 1]) i++;

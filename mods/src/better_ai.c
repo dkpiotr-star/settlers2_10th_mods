@@ -2618,7 +2618,12 @@ static void __cdecl frame(void) {                           // shows the check c
 }
 static int patchCall(u32 at, u32 old, void* to, u8 op) {    // redirects a call (E8) or jump (E9) that goes to `old`
     u8 c[5] = { op };
-    if (*(u8*)at != op || at + 5 + AT(at, 1, u32) != old) return 0;
+    if (*(u8*)at != op) return 0;
+    u32 to_ = at + 5 + AT(at, 1, u32);
+#ifdef S2_GOG                                               // functions that lie elsewhere there have a jump to them at their old place
+    if (to_ != old && g_host->sameBytes(to_, "\xE9", 1)) to_ += 5 + AT(to_, 1, u32);
+#endif
+    if (to_ != old) return 0;
     AT(c, 1, u32) = (u32)to - (at + 5);
     return g_host->writeCode(at, c, 5);
 }

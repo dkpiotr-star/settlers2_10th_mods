@@ -1,5 +1,5 @@
 # Icons of the four towers into copies of the game's icon sheets; only the blocks under the tower are written anew
-import numpy as np, struct, sys
+import numpy as np, os, struct, sys
 from PIL import Image, ImageFilter
 import tower
 from dds import dxt5
@@ -9,6 +9,7 @@ def icon(n,box):                                         # tower drawn into the 
     a=np.asarray(big).astype(float); al=a[...,3:]/255; pm=Image.fromarray(np.uint8(np.clip(a[...,:3]*al*1.12+4*al,0,255))); s=np.asarray(pm.resize((W,H),Image.LANCZOS)).astype(float); m=np.asarray(big.getchannel('A').resize((W,H),Image.LANCZOS)).astype(float)/255
     rgb=np.clip(s/np.maximum(m[...,None],.02),0,255); r=Image.fromarray(np.uint8(rgb)).filter(ImageFilter.UnsharpMask(.7,70,2)); return Image.merge('RGBA',(*r.split(),Image.fromarray(np.uint8(np.clip(m*255,0,255)))))
 sheets=[('uiBuildings0','R'),('uiBuildings1','N'),('uiBuildings2','C'),('uiBuildings3','V')]
+sheets=[s for s in sheets if os.path.exists(G+s[0]+'.dds')]            # the base game has no Vikings
 show=Image.new('RGB',(1320,560),(52,40,28)); X0,X1,Y0,Y1=404,484,0,84
 for i,(f,n) in enumerate(sheets):
     b=bytearray(open(G+f+'.dds','rb').read()); im=Image.open(G+f+'.dds').convert('RGBA'); old=im.crop((X0,Y0,X1,Y1)); ic=icon(n,(0,3,73)); new=Image.new('RGBA',old.size); keep=np.asarray(old).copy(); keep[73:]=0

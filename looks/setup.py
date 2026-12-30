@@ -6,15 +6,18 @@ from multiprocessing import Pool
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import rc00, editor
 BUILDINGS = ['PB_R_%s01.dds' % n for n in ('Sawmill', 'Watchtower', 'Castle', 'Catapult', 'HunterHut', 'ForesterHut')] + ['PB_R_Watchtower01.gr2']
-# the programs the mods are made for: name, version, when it was made, end of its code, sha256 of the code
-KNOWN = [('S2DNG_addon.exe', 'Vikings 11758, Gold Edition', 1170230427, 0x25F6C9, '8677c1e8c720c9f7dadea6a4140bfc4a037980f3eae61e3490508cfae3a505f1'),
-         ('S2DNG.exe', 'base game 11757, Gold Edition', 1170229264, 0x2537C9, '400153356a2195f57ccf6a6fad6fbf268fe7b86f490019f723da9c6d10d1ed2c')]
-GOG = '484a8afc396df4ae0e9429b604993dcb5e238f2c0f0fe6d5085ab4620af548b7'       # S2DNG.exe 11757 as GOG sells it: other addresses, not supported yet
-GFX = ['uiBuildings%d.dds' % i for i in range(4)] + ['uiElements0.dds', 'uiGame.dds']
+# the programs the mods are made for: name, version, when it was made, start and end of its code, sha256 of the code
+KNOWN = [('S2DNG_addon.exe', 'Vikings 11758, Gold Edition', 1170230427, 0x1000, 0x25F6C9, '8677c1e8c720c9f7dadea6a4140bfc4a037980f3eae61e3490508cfae3a505f1'),
+         ('S2DNG.exe', 'base game 11757, Gold Edition', 1170229264, 0x1000, 0x2537C9, '400153356a2195f57ccf6a6fad6fbf268fe7b86f490019f723da9c6d10d1ed2c'),
+         ('S2DNG.exe', 'base game 11757, GOG', 1170181996, 0x400, 0x11B000, 'c49e399f9e7cd5a0a5c303788613e984ad59e0b8eef983076dc131bc7664babc')]
+# the one from GOG is packed, so what its scripts may call cannot be read from the file
+GOG_AI = b'ai_create ai_enableCatapults ai_enableCoinArrangement ai_enableRouteOptimizing ai_enableStreetOptimizing ai_setAllowedAttackCount ai_setAttackEnable ai_setAttackStrength ai_setHarborConstructionEnable ai_setInterceptingFactor ai_setMaximumMints ai_setMaximumSmithies ai_setMilitaryMode ai_setName ai_setStartSawmillCount '.replace(b' ', b'\0')
+GFX = ['uiBuildings%d.dds' % i for i in range(3)] + ['uiElements0.dds', 'uiGame.dds']
 
 def stop(text): print('\nERROR: ' + text); sys.exit(1)
 def read(path):
     d = open(path, 'rb').read(); return rc00.unpack(d, os.path.basename(path)) if d[4:8] == b'rc00' else d
+def have(folder, name): return any(f.lower() == name.lower() for f in os.listdir(folder))
 def find(folder, name):                                   # the names in the game's folders are written in different ways
     for f in os.listdir(folder):
         if f.lower() == name.lower(): return os.path.join(folder, f)
@@ -26,10 +29,10 @@ def opponents(s, exes):
     at = max(i for i, l in enumerate(lines) if 'properties.ai_create(' in l) + 1
     lines[at:at] = ['', '-- the new AI (better_ai.dll); 1 to 3 stay as they are', 'ai_learned = properties.ai_create("4")', 'properties.ai_setName(ai_learned, "Learned")']
     return nl.join(lines)
-def known(d, made, end, code):
+def known(d, made, start, end, code):
     """Is this the program the mods are made for? Its code is compared, not its size, so a harmless change elsewhere does not matter."""
     try:
-        pe = struct.unpack_from('<I', d, 60)[0]; return struct.unpack_from('<I', d, pe + 8)[0] == made and hashlib.sha256(d[0x1000:end]).hexdigest() == code
+        pe = struct.unpack_from('<I', d, 60)[0]; return struct.unpack_from('<I', d, pe + 8)[0] == made and hashlib.sha256(d[start:end]).hexdigest() == code
     except struct.error: return False
 def wrap(job):
     source, target = job; d = open(source, 'rb').read(); name = os.path.basename(target); w = rc00.pack(d, name); assert rc00.unpack(w, name) == d
@@ -42,22 +45,22 @@ def main():
     for n in ('data', os.path.join('bin', 'granny2.dll'), os.path.join('bin', 's2mods', 'better_ai.dll')):
         if not os.path.exists(os.path.join(game, n)): stop(n + ' is missing. Unpack the ZIP into the main folder of the game, the one with "bin" and "data".')
     good, other, code = [], [], []
-    for name, version, *k in KNOWN:
+    for name in dict.fromkeys(k[0] for k in KNOWN):
         exe = os.path.join(B, name)
         if not os.path.exists(exe): continue
-        d = open(exe, 'rb').read(); code.append(d)
-        if known(d, *k): good.append(name); print('bin\\%s is a known version (%s)' % (name, version))
-        else: other.append((name, version, len(d), hashlib.sha256(d).hexdigest()))
+        d = open(exe, 'rb').read(); code.append(GOG_AI if d.find(b'UPX!', 0, 0x400) > 0 else d); mine = [k for k in KNOWN if k[0] == name]
+        if version := next((k[1] for k in mine if known(d, *k[2:])), None): good.append(name); print('bin\\%s is a known version (%s)' % (name, version))
+        else: other.append((name, ' and the '.join(k[1] for k in mine), len(d), hashlib.sha256(d).hexdigest()))
     if not code: stop('neither bin\\S2DNG.exe nor bin\\S2DNG_addon.exe is there.')
     os.environ['S2_GRANNY'] = os.path.join(B, 'granny2.dll'); os.environ['S2_TOOLS'] = HERE; os.environ['PYTHONPATH'] = HERE
     work = tempfile.mkdtemp(prefix='s2mods_'); G, N = os.path.join(work, 'game'), os.path.join(work, 'new'); os.mkdir(G); os.mkdir(N)
     try:
-        print('Reading the game\'s pictures')
-        for folder, names in (('buildings', BUILDINGS), ('gfx', GFX)):
+        print('Reading the game\'s pictures'); vikings = have(os.path.join(game, 'data', 'gfx'), 'uiBuildings3.dds')      # the base game alone has three peoples
+        for folder, names in (('buildings', BUILDINGS), ('gfx', GFX + ['uiBuildings3.dds'] * vikings)):
             for n in names: open(os.path.join(G, n), 'wb').write(read(find(os.path.join(game, 'data', folder), n)))
         run = lambda *a: subprocess.run([sys.executable, os.path.join(HERE, a[0])] + list(a[1:]), cwd=work, check=True)
         print('Building the lookout towers (about a minute)')
-        four = [subprocess.Popen([sys.executable, os.path.join(HERE, 'pack.py'), n], cwd=work) for n in 'RNCV']
+        four = [subprocess.Popen([sys.executable, os.path.join(HERE, 'pack.py'), n], cwd=work) for n in 'RNC' + 'V' * vikings]
         if any([p.wait() for p in four]): stop('the towers could not be built, see above')
         print('Drawing the icons'); run('icons.py'); run('commanders.py', 'game/uiElements0.dds', 'new/uiElements0.dds')
         import speed_icons; open(os.path.join(N, 'uiGame.dds'), 'wb').write(speed_icons.build(open(os.path.join(G, 'uiGame.dds'), 'rb').read()))
@@ -72,10 +75,11 @@ def main():
     e = os.path.join(B, 's2dngeditor.exe')
     if not os.path.exists(e): print('bin\\s2dngeditor.exe is missing, so the map editor is left out.')
     else:
-        try: open(os.path.join(B, 'edytor_plus.exe'), 'wb').write(editor.build(open(e, 'rb').read())); print('bin\\edytor_plus.exe is ready')
-        except ValueError as x: print('The map editor is left out:', x)
+        try:
+            plus = editor.build(open(e, 'rb').read()); open(os.path.join(B, 'edytor_plus.exe'), 'wb').write(plus); print('bin\\edytor_plus.exe is ready')
+        except (ValueError, StopIteration, IndexError, struct.error): print('The map editor is left out: bin\\s2dngeditor.exe is not the known one (11758). The one from GOG cannot be extended yet.')
     for name, version, size, sha in other:
         print('\nWARNING: your bin\\%s is another version (%d bytes, sha256 %s).' % (name, size, sha))
-        print('This is the file sold by GOG. The mods do not fit it yet, so they stay off in it.' if sha == GOG else 'The mods are made for the %s. In other versions they switch' % version + '\nthemselves off and the game runs as before. See "Which version of the game" on the project page.')
-    if good: print('\nReady. Start the game as usual (the mods work with: %s), the editor with EDITOR.bat.' % ', '.join(good))
+        print('The mods are made for the %s. In other versions they switch' % version + '\nthemselves off and the game runs as before. See "Which version of the game" on the project page.')
+    if good: print('\nReady. Start the game as usual (the mods work with: %s)%s.' % (', '.join(good), ', the editor with EDITOR.bat' if os.path.exists(os.path.join(B, 'edytor_plus.exe')) else ''))
 if __name__ == '__main__': main()
