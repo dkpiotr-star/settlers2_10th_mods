@@ -1,5 +1,13 @@
-S2 mods 1.8.1 - The Settlers II 10th Anniversary: Vikings (S2DNG_addon.exe 11758, Gold Edition) and base game (S2DNG.exe 11757, GOG or Gold)
+S2 mods 1.8.13 - The Settlers II 10th Anniversary: Vikings (S2DNG_addon.exe 11758, Gold Edition) and base game (S2DNG.exe 11757, GOG or Gold)
 Replaces all older versions.
+
+NEW IN 1.8.13: the 4th opponent builds more steadily. Privates no longer walk out of the warehouse and back for hours, which
+kept its door busy; building sites are no longer pulled down while their goods are on the way; boards, stone and food go first on
+the roads. One crash of the game itself (a sound whose owner is gone) is prevented. Everybody in a network game needs 1.8.13.
+
+NEW IN 1.8.12: the 4th opponent goes to sea. It builds harbours and ships, sends expeditions to land that nobody owns, builds a
+barracks next to every new harbour at once and further ones after that. While a neighbour at home is as strong as itself, or a
+guard building at the border stands empty, it sends no new expedition. Everybody in a network game needs 1.8.12.
 
 NEW IN 1.8.1: the mods work in the base game, too: in the one sold by GOG and in the one of the Gold Edition (both S2DNG.exe 11757). It
 is the same package: it sees by itself which program you start. Own maps with a Viking country can only be played with the Vikings

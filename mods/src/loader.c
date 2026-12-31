@@ -267,7 +267,7 @@ BOOL WINAPI DllMainCRTStartup(HINSTANCE self, DWORD reason, LPVOID reserved) {
     WCHAR copy[8]; DWORD c = GetEnvironmentVariableW(L"S2_TRAIN", copy, 8); if (c && c < 8) lstrcatW(g_log, copy);     // several copies at once, for training
     lstrcatW(g_log, L".log");
     DeleteFileW(g_log);
-    logText("loader", "S2 mods 1.8.1");
+    logText("loader", "S2 mods 1.8.13");
     lstrcpyW(path, g_bin); lstrcatW(path, L"d3d9_community.dll");
     g_next = LoadLibraryW(path);
     if (g_next) logText("loader", "Community Patch loaded (d3d9_community.dll)");

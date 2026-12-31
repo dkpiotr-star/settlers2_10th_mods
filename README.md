@@ -82,6 +82,11 @@ The 4th opponent, with **three gold stars** and its own commander, is a new AI. 
 - builds at most 4 sawmills and lets mints, mines and breweries rest while their stock is full
 - spreads over the free land instead of packing everything around the headquarters
 
+**At sea**
+- builds harbours and ships and sends expeditions to land that nobody owns
+- builds a barracks next to every new harbour at once, then further ones to claim more of the new land
+- sends no new expedition while a neighbour at home is as strong as itself or a guard building at the border stands empty
+
 **War**
 - trains generals in one place behind the front, then sends them to the border
 - keeps the guard buildings near an enemy manned and leaves those inland empty

@@ -13,7 +13,7 @@
 #include "lang.h"
 S2_RUNTIME
 
-#define RULES_VERSION 128                                    // raise whenever a decision changes: part of the check code
+#define RULES_VERSION 140                                    // raise whenever a decision changes: part of the check code
 
 enum {
     GAME_AI = 0x58, WORLD_BUILDINGS_BEGIN = 0x08, WORLD_BUILDINGS_END = 0x0C,
@@ -58,7 +58,7 @@ static struct { int goals, expand, area, orders, sites, camps, attack, generals,
     X(MILLS,2,1,3) X(BREWERIES,2,1,3) X(PIGS,2,0,3) X(BAKERIES,3,1,4) X(WELLS,4,1,6) X(FORTS_PER_DEPOT,4,2,20) \
     X(QUARRY_STONE,40,10,100) X(STONE_LOW,15,5,60) X(EXPAND_BOARDS,6,2,20) X(EXPAND_TICKS,62,31,311) X(EXPAND_TICKS_BUSY,155,62,622) \
     X(WEAPONS_BOARDS,30,8,80) X(DONKEY_TIME,1200,600,3000) X(LARGE_FORT_BOARDS,8,4,40) X(BORDER,32,16,48) \
-    X(CAMPS,3,1,8) X(RECRUITS_PER_CAMP,20,5,60) X(GENERALS,3,1,15) X(CRUSH,25,11,60) X(PATIENCE,8,3,30) X(WOOD_NEEDS,4,2,10) X(WOOD_MIN,12,2,60) X(WOOD_PRIO,25,5,60) X(FORESTER_PRIO,15,5,60) X(FORT_NEW,4,1,12) X(FORT_GOAL,5,0,20) X(FORT_CROWD,12,0,60) X(FORT_ENEMY,0,0,1) X(WOOD_FAR,3,0,12) X(WOOD_CROWD,12,0,60) X(PACE_BOARDS,15,5,40) X(FORT_CHASE,5,1,10) X(RICH_BOARDS,40,6,120) X(RICH_SITES,5,0,15) X(MARCH_GENERALS,8,2,40) X(MARCH_ODDS,13,8,30) X(AHEAD_BOARDS,24,10,80) X(CLEAR_GAIN,90,20,300) X(CLEAR_FROM,300,0,1500) X(CLEAR_PAUSE,120,20,600) X(QUARRIES_EARLY,4,1,6) X(SAWMILL_FAR,28,18,60) X(SAWMILL_MOVE,50,30,150) X(PLACE_ANY,1,0,1) X(AHEAD_MORE,1,0,1) X(BACKOFF,90,0,180) X(DROP_WOOD,120,20,999) X(RICH_STEP,15,2,30) X(GOLD_FIRST,8,4,99) X(FOOD_FIRST,8,4,99) X(TOOLS_FIRST,2,0,9) X(LOG_JAM,10,4,99) X(SAWMILLS_MOST,4,3,4) X(ROOM,1,0,1) X(ROOM_FAR,40,14,60) X(ROOM_KEEP,60,0,300) X(ASSAULT,8,0,40) X(FORTS_APART,3,0,8) X(COAL_LOW,8,0,40) X(COAL_SHARE,15,5,40) X(DEPOT_FAR,26,0,60) X(DEPOT_BOARDS,12,4,60) X(ORIGINAL,0,0,1) X(QUEUE,1,0,1) X(DONKEYS_BOARDS,12,0,60) X(SCALE,10,0,30) X(SCALE_BOARDS,25,5,100) X(WEAKEST,4,0,20) X(DEPOT_MANY,4,1,10) X(FOCUS,14,0,30) X(FOCUS_GENERALS,8,2,40) X(CATAPULTS,10,0,10) X(CATAPULT_STONE,25,10,200) X(DEFEND,12,0,30) X(DEFEND_NEAR,18,8,30) X(STEADY,60,0,300) X(REST,10,0,40) X(SITES_SIZE,40,0,200) X(HOLD,16,0,40) X(COINS_FIRST,20,0,60) X(CATAPULT_FORTS,2,0,20) X(CATAPULT_EACH,1,0,50) X(FLOW,2,0,10) X(FARM_SHARE,13,5,30) X(CHAIN_BOARDS,20,6,60) X(QUARRY_BOARDS,10,6,40) X(ARMS,30,0,60) X(WOOD_SIZE,60,0,200) X(BOOM,18,0,99) X(WOOD_KEEP,8,0,30) X(COINS_OUT,12,0,99) X(FRONT,4,0,12) X(SEND,100,100,1000) X(SHARE,0,0,100) X(MEAT,3,0,40) X(FOOD,20,10,30) X(GRAIN,1,0,1) X(FIELDS,6,0,15) X(SOIL,5,0,12) X(ORE_LOW,200,0,900) X(LODE,1,0,1) X(PREY,60,0,300) X(SPARE,1,0,1) X(MATCH,8,0,40) X(DEAL,1,0,1) X(EMPTY,0,0,25) X(LOOKOUT,1,0,1) X(WIDE,1,0,1) X(POOR_SOIL,2,0,12) X(WATER,20,0,100) X(AVAIL,0,0,1) X(GRANITE_FORTS,14,5,99) X(GATHER,12,0,40) X(CATAPULT_REACH,14,0,20) X(FORT_NEAR,9,5,20) X(FORT_CONTEST,40,0,200) X(WAVES,8,0,8) X(WAVE_ODDS,12,10,40) X(WAVE_AGAIN,5,0,30) X(BLIND,1,0,1) X(RAID,13,0,60) X(DRILL,1,0,1) X(DRILL_FROM,18,12,25) X(DRILL_REAR,25,14,25) X(FOREST,0,0,6) X(FOREST_EVERY,10,3,30) X(MINT_RUSH,0,0,60) X(MARCH_IDLE,8,0,60) X(MARCH_WEAK,60,0,120) X(WOOD_HUNGER,0,0,10) X(CUT_MOVE,0,0,60) X(MARCH_FIRST,0,0,40) X(BASE_APART,10,4,20) X(BASE_SIZE,2,1,3) X(FRONT_UP,0,0,1) X(FINISH,20,0,60) X(FINISH_ODDS,12,8,30) X(NO_REACH,1,0,1) X(ATTACK_PACE,160,0,640) X(CATAPULT_FRONT,3,0,4) X(CATAPULT_START,15,5,100) X(FLAG_REACH,1,0,1) X(CATAPULT_CLEAR,0,0,1) X(FOOD_STOCK,6,0,40) X(GATHER_TIME,240,60,1200) X(BEST_DEPOT,1,0,1) X(FILL,20,0,30) X(AIM,12,0,30) X(ROAD_TRIES,5,0,7) X(CROWD,0,0,60) X(FULL,1,0,1) X(MASS,12,0,40) X(LEAST,5,0,20) X(LINK,1,0,1) X(FRONT_IDLE,4,0,20) X(HUNGRY,1,0,1) X(AWAY,1,0,1) X(JOIN,5,0,40) X(BRIDGE,1,0,1) X(BASE_BOARDS,40,5,200)
+    X(CAMPS,3,1,8) X(RECRUITS_PER_CAMP,20,5,60) X(GENERALS,3,1,15) X(CRUSH,25,11,60) X(PATIENCE,8,3,30) X(WOOD_NEEDS,4,2,10) X(WOOD_MIN,12,2,60) X(WOOD_PRIO,25,5,60) X(FORESTER_PRIO,15,5,60) X(FORT_NEW,4,1,12) X(FORT_GOAL,5,0,20) X(FORT_CROWD,12,0,60) X(FORT_ENEMY,0,0,1) X(WOOD_FAR,3,0,12) X(WOOD_CROWD,12,0,60) X(PACE_BOARDS,15,5,40) X(FORT_CHASE,5,1,10) X(RICH_BOARDS,40,6,120) X(RICH_SITES,5,0,15) X(MARCH_GENERALS,8,2,40) X(MARCH_ODDS,13,8,30) X(AHEAD_BOARDS,24,10,80) X(CLEAR_GAIN,90,20,300) X(CLEAR_FROM,300,0,1500) X(CLEAR_PAUSE,120,20,600) X(QUARRIES_EARLY,4,1,6) X(SAWMILL_FAR,28,18,60) X(SAWMILL_MOVE,50,30,150) X(PLACE_ANY,1,0,1) X(AHEAD_MORE,1,0,1) X(BACKOFF,90,0,180) X(DROP_WOOD,120,20,999) X(RICH_STEP,15,2,30) X(GOLD_FIRST,8,4,99) X(FOOD_FIRST,8,4,99) X(TOOLS_FIRST,2,0,9) X(LOG_JAM,10,4,99) X(SAWMILLS_MOST,4,3,4) X(ROOM,1,0,1) X(ROOM_FAR,40,14,60) X(ROOM_KEEP,60,0,300) X(ASSAULT,8,0,40) X(FORTS_APART,3,0,8) X(COAL_LOW,8,0,40) X(COAL_SHARE,15,5,40) X(DEPOT_FAR,26,0,60) X(DEPOT_BOARDS,12,4,60) X(ORIGINAL,0,0,1) X(QUEUE,1,0,1) X(DONKEYS_BOARDS,12,0,60) X(SCALE,10,0,30) X(SCALE_BOARDS,25,5,100) X(WEAKEST,4,0,20) X(DEPOT_MANY,4,1,10) X(FOCUS,14,0,30) X(FOCUS_GENERALS,8,2,40) X(CATAPULTS,10,0,10) X(CATAPULT_STONE,25,10,200) X(DEFEND,12,0,30) X(DEFEND_NEAR,18,8,30) X(STEADY,60,0,300) X(REST,10,0,40) X(SITES_SIZE,40,0,200) X(HOLD,16,0,40) X(COINS_FIRST,20,0,60) X(CATAPULT_FORTS,2,0,20) X(CATAPULT_EACH,1,0,50) X(FLOW,2,0,10) X(FARM_SHARE,13,5,30) X(CHAIN_BOARDS,20,6,60) X(QUARRY_BOARDS,10,6,40) X(ARMS,30,0,60) X(WOOD_SIZE,60,0,200) X(BOOM,18,0,99) X(WOOD_KEEP,8,0,30) X(COINS_OUT,12,0,99) X(FRONT,4,0,12) X(SEND,100,100,1000) X(SHARE,0,0,100) X(MEAT,3,0,40) X(FOOD,20,10,30) X(GRAIN,1,0,1) X(FIELDS,6,0,15) X(SOIL,5,0,12) X(ORE_LOW,200,0,900) X(LODE,1,0,1) X(PREY,60,0,300) X(SPARE,1,0,1) X(MATCH,8,0,40) X(DEAL,1,0,1) X(EMPTY,0,0,25) X(LOOKOUT,1,0,1) X(WIDE,1,0,1) X(POOR_SOIL,2,0,12) X(WATER,20,0,100) X(AVAIL,0,0,1) X(GRANITE_FORTS,14,5,99) X(GATHER,12,0,40) X(CATAPULT_REACH,14,0,20) X(FORT_NEAR,9,5,20) X(FORT_CONTEST,40,0,200) X(WAVES,8,0,8) X(WAVE_ODDS,12,10,40) X(WAVE_AGAIN,5,0,30) X(BLIND,1,0,1) X(RAID,13,0,60) X(DRILL,1,0,1) X(DRILL_FROM,18,12,25) X(DRILL_REAR,25,14,25) X(FOREST,0,0,6) X(FOREST_EVERY,10,3,30) X(MINT_RUSH,0,0,60) X(MARCH_IDLE,8,0,60) X(MARCH_WEAK,60,0,120) X(WOOD_HUNGER,0,0,10) X(CUT_MOVE,0,0,60) X(MARCH_FIRST,0,0,40) X(BASE_APART,10,4,20) X(BASE_SIZE,2,1,3) X(FRONT_UP,0,0,1) X(FINISH,20,0,60) X(FINISH_ODDS,12,8,30) X(NO_REACH,1,0,1) X(ATTACK_PACE,160,0,640) X(CATAPULT_FRONT,3,0,4) X(CATAPULT_START,15,5,100) X(FLAG_REACH,1,0,1) X(CATAPULT_CLEAR,0,0,1) X(FOOD_STOCK,6,0,40) X(GATHER_TIME,240,60,1200) X(BEST_DEPOT,1,0,1) X(FILL,20,0,30) X(AIM,12,0,30) X(ROAD_TRIES,5,0,7) X(CROWD,0,0,60) X(FULL,1,0,1) X(MASS,12,0,40) X(LEAST,5,0,20) X(LINK,1,0,1) X(FRONT_IDLE,4,0,20) X(HUNGRY,1,0,1) X(AWAY,1,0,1) X(JOIN,5,0,40) X(BRIDGE,1,0,1) X(BASE_BOARDS,40,5,200) X(SEA,1,0,1) X(SEA_LAND,80,20,400) X(SEA_SITES,2,1,5) X(SEA_BOARDS,8,2,40) X(SEA_FORTS,5,1,30) X(SEA_SHIPS,4,1,12) X(SEA_ODDS,12,0,30) X(DOOR,2,0,3) X(CALM,1,0,1) X(FIRST,2,0,2) X(KEEP,40,0,60)
 #define X(n, d, lo, hi) G_##n,
 enum { GENES(X) GENE_COUNT };
 #undef X
@@ -185,7 +185,7 @@ static void watchSites(u8* pl, int fresh);
 static void result(u8* pl, Census* c);
 static void watchWork(u8* pl); 
 #define SOIL_OF(x, y) ((float (THISCALL*)(u8*, int*))0x00464550)(AT(GAME(), 0x54, u8*), (int[2]){ x, y })       // fields around on which a farmer can sow, 0..12
-static void noRoom(u8* a, u32 type); static u8* aiOf(u8* pl); static int hungry(u8* pl, const Census* c); static void sayFarmGround(u8* pl); static int recruits(u8* pl); static void sayRoads(u8* pl); static int away(int x, int y, const int* at); static void sayWork(u8* pl); static void linkForts(u8* pl, int fresh); static int isIsland(u8* pl, u8* b); static int limitOf(u8* b); static void say(u8* pl, const char* text, const Deposits* g);
+static void noRoom(u8* a, u32 type); static void goodsFirst(u8* pl, int fresh); static u8* aiOf(u8* pl); static int hungry(u8* pl, const Census* c); static void sayFarmGround(u8* pl); static int recruits(u8* pl); static void sayRoads(u8* pl); static int away(int x, int y, const int* at); static void sayWork(u8* pl); static void linkForts(u8* pl, int fresh); static int isIsland(u8* pl, u8* b); static int limitOf(u8* b); static void say(u8* pl, const char* text, const Deposits* g);
 static void watchProgress(u8* pl) {
     Census c; census(pl, &c);
     int i = AT(pl, PLAYER_INDEX, int), score = coins(pl) + 10 * (c.all[K_MINT] + c.all[K_GOLD] + c.all[K_COAL]) + forts(pl, 0);
@@ -196,7 +196,7 @@ static void watchProgress(u8* pl) {
     if (fresh || score > g_progress[i].score) g_progress[i].when = t;
     if (!fresh && (int)(t / 600.0f) != (int)(g_progress[i].seen / 600.0f)) { result(pl, &c); sayWork(pl); sayRoads(pl); sayFarmGround(pl); }     // every ten minutes of game time
     g_progress[i].world = world; g_progress[i].seen = t; g_progress[i].score = score;
-    linkForts(pl, fresh); watchSites(pl, fresh); watchWork(pl);
+    linkForts(pl, fresh); goodsFirst(pl, fresh); watchSites(pl, fresh); watchWork(pl);
 }
 static float since(int player) {                            // seconds without progress; 0 right after a start or loading, on every computer alike
     player &= 7;
@@ -276,7 +276,7 @@ static int waiting(u8* pl, int k) {
     return flow && !g_reset && g_work[p].world == AT(GAME(), GAME_WORLD, u32) && g_work[p].done[k] >= 8 && g_work[p].waits[k] * flow > g_work[p].done[k];
 }
 // Where goods wait: flags, full ones, goods on them; and for each farm what it made, what waits at its flag and what stands around.
-static int __stdcall garrisonHook(u8* b); static int rankGood(int r);
+static int garrisonOf(u8* b, int real); static int rankGood(int r);
 static void sayRoads(u8* pl) {
     u8* list = AT(GAME(), 0x50, u8*); if (!list) return;
     list += AT(pl, PLAYER_INDEX, int) * 16; char t[280]; int flags = 0, full = 0, sum = 0, at = 0; u8* w = AT(GAME(), GAME_WORLD, u8*); u8 **f = AT(list, 0x8C, u8**), **e = AT(list, 0x90, u8**);
@@ -298,7 +298,7 @@ static void sayRoads(u8* pl) {
             n += wsprintfA(q + n, " depot %d,%d %d+%d", AT(*b, B_POS, int), AT(*b, B_POS + 4, int), low, ((int (THISCALL*)(u8*, const u32*))0x004621E0)(*b + B_DEPOT_STOCK, &(u32){ rankGood(4) })); }
         EACH_FORT(b, pl) if (n < 520 && finished(*b) && !AT(AT(*b, B_TYPE, u8*), TYPE_IS_DEPOT, u8) && AT(*b, B_ENEMY_DIST, int) < INLAND) {
             int in = 0; for (int r = 0; r < 5; r++) in += RANK_COUNT(*b, r);
-            n += wsprintfA(q + n, " %d,%d:%d/%d+%d/%d~%d%s", AT(*b, B_POS, int), AT(*b, B_POS + 4, int), RANK_COUNT(*b, 4), in, (int)(AT(*b, 0x35C, u32) - AT(*b, 0x358, u32)) >> 2, garrisonHook(*b), limitOf(*b), isIsland(pl, *b) ? "!" : ""); }
+            n += wsprintfA(q + n, " %d,%d:%d/%d+%d/%d~%d%s", AT(*b, B_POS, int), AT(*b, B_POS + 4, int), RANK_COUNT(*b, 4), in, (int)(AT(*b, 0x35C, u32) - AT(*b, 0x358, u32)) >> 2, garrisonOf(*b, 0), limitOf(*b), isIsland(pl, *b) ? "!" : ""); }
         say(pl, q, NULL); extern int g_fullOf_(int, int); int p = AT(pl, PLAYER_INDEX, int) & 7;
         wsprintfA(t, "border: %d soldiers for %d places in %d forts, %d privates kept for the camps, %d times asked for a fort outside the list", g_fullOf_(p, 0), g_fullOf_(p, 3), g_fullOf_(p, 2), g_fullOf_(p, 4), g_fullOf_(p, 5)); say(pl, t, NULL);
     }
@@ -638,6 +638,24 @@ static void linkForts(u8* pl, int fresh) {
     for (int i = 0; i < 64; i++) if (g[p][i].id && !seen[i]) { wsprintfA(s, "fort without a road: over after %d s", (int)(t - g[p][i].since)); say(pl, s, NULL); g[p][i].id = 0; }      // linked, lost or empty land now
     if (todo) { tried = connect(pl, todo); g[p][at].again = t + 8.0f; if (tried || t - g[p][at].since >= g[p][at].told) { wsprintfA(s, "fort %d,%d without a road for %d s: %s %d", AT(todo, B_POS, int), AT(todo, B_POS + 4, int), (int)(t - g[p][at].since), tried ? "built" : "failed", g_why); say(pl, s, NULL); g[p][at].told = t - g[p][at].since + 120.0f; } }
 }
+// KEEP (0: off): after twelve minutes a site without a board in it was pulled down as one that nothing reaches. But the boards were used
+// up at once or still on their long way: half finished farms, warehouses and catapults disappeared, three or four each hour. Now a site
+// stays while it is being built or its goods are on the way, up to KEEP minutes.
+static int onTheWay(u8* pl, u8* b, float age) {
+    if (age >= 60.0f * (float)GENE(pl, KEEP)) return 0;
+    if (AT(b, B_WORK_A, float) < 1.0f) return 1;
+    for (u8** q = AT(b, 0x7C + 0xC, u8**); q && q != AT(b, 0x7C + 0x10, u8**); q++) { u32 good = AT(*q, 4, u32); if ((good == G_BOARDS || good == G_STONE) && AT(*q, 0x18, u32) != 0xFFFFFFFFu) return 1; }
+    return 0;
+}
+// FIRST (0: off): the order in which goods leave a flag, as in the player's transport menu: boards and stones first, 2: food after them.
+static void goodsFirst(u8* pl, int fresh) {                // the goods lie in groups of the same rank, and a group moves as one: all food with the bread
+    if (!fresh || !GENE(pl, FIRST) || (aiOf(pl) && PLAIN(pl))) return;
+    u8 *a = AT(pl, 0xB8, u8*), *z = AT(pl, 0xBC, u8*);
+    if (!a || z <= a || (z - a) % 12 || (z - a) / 12 > 60) { say(pl, "transport order: not found", NULL); return; }
+    static const u32 TOP[5] = { G_FISH, 0xAD0D6C63u, 0x90AB8923u, G_STONE, G_BOARDS }; int top = 0; for (u8* e = a; e < z; e += 12) if (e == a || AT(e, 8, int) < top) top = AT(e, 8, int);
+    for (int i = GENE(pl, FIRST) > 1 ? 0 : 3; i < 5; i++) for (u8* e = a; e < z; e += 12) if (AT(e, 4, u32) == TOP[i]) { int was = AT(e, 8, int); for (u8* x = a; x < z; x += 12) if (AT(x, 8, int) >= top && AT(x, 8, int) < was) AT(x, 8, int)++; else if (x != e && AT(x, 8, int) == was) AT(x, 8, int) = top; AT(e, 8, int) = top; break; }
+}
+static int isOverseas(u8* a, const int* at);
 static void watchSites(u8* pl, int fresh) {
     if (aiOf(pl) && PLAIN(pl)) return;
     int p = AT(pl, PLAYER_INDEX, int) & 7; float t = now(); u8* w = AT(GAME(), GAME_WORLD, u8*); u8* drop = NULL; char text[150], name[32];
@@ -660,7 +678,9 @@ static void watchSites(u8* pl, int fresh) {
             if (!net && width * height <= ROAD_FIELDS) { roadNet(pl, width, height); net = 1; }
             if (net && f && g_goal[AT(f, 0x2C, int) * width + AT(f, 0x28, int)] < FAR_AWAY) g_site[p][i].road = 2;
         }
-        if (!g_site[p][i].road && C.roads && !linked && (t >= g_site[p][i].road_at || g_site[p][i].road_at > t + 60.0f)) { linked = 1; net = 0; g_site[p][i].road_at = t + 8.0f; g_len = 0; int ok = connect(pl, *b); wsprintfA(text, "road for %d,%d after %d s: %s %d, planned %d, built %d, at flag %d,%d", g_site[p][i].x, g_site[p][i].y, (int)(t - g_site[p][i].since), ok ? "built" : "failed", g_why, g_plan, g_len, FLAG_OF(*b) ? AT(FLAG_OF(*b), 0x28, int) : -1, FLAG_OF(*b) ? AT(FLAG_OF(*b), 0x2C, int) : -1); say(pl, text, NULL); }
+        // A harbour that a ship builds brings its goods along and has no road: it was pulled down after two minutes, every time.
+        int byShip = GENE(pl, SEA) && !g_site[p][i].road && typeOf(*b) == T_HARBOR && t - g_site[p][i].since < 1200.0f && aiOf(pl) && isOverseas(aiOf(pl), &AT(*b, B_POS, int));
+        if (!byShip && !g_site[p][i].road && C.roads && !linked && (t >= g_site[p][i].road_at || g_site[p][i].road_at > t + 60.0f)) { linked = 1; net = 0; g_site[p][i].road_at = t + 8.0f; g_len = 0; int ok = connect(pl, *b); wsprintfA(text, "road for %d,%d after %d s: %s %d, planned %d, built %d, at flag %d,%d", g_site[p][i].x, g_site[p][i].y, (int)(t - g_site[p][i].since), ok ? "built" : "failed", g_why, g_plan, g_len, FLAG_OF(*b) ? AT(FLAG_OF(*b), 0x28, int) : -1, FLAG_OF(*b) ? AT(FLAG_OF(*b), 0x2C, int) : -1); say(pl, text, NULL); }
         float age = t - g_site[p][i].since; int boards = STOCK_COUNT(*b, &(u32){ G_BOARDS }), stone = STOCK_COUNT(*b, &(u32){ G_STONE });
         if (age >= 60.0f * (g_site[p][i].told + 1) * (g_site[p][i].told + 1)) {      // after 1, 4, 9, 16 minutes
             typeName(name, *b); g_site[p][i].told++;
@@ -674,7 +694,7 @@ static void watchSites(u8* pl, int fresh) {
               if (m && now() >= g_requestsAt[p] && now() < g_requestsAt[p] + 5.0f) for (u8** x = AT(m, 0xC, u8**); x < AT(m, 0x10, u8**); x++) if (AT(*x, REQUEST_FOR_LO, u32) == AT(*b, B_ID_LO, u32)) for (int i = 0; i < 2; i++) ask[i] += AT(*x, 0x18, u32) == JOB[i];
               n += wsprintfA(q + n, ", coming: leveller %d builder %d all %d, asked for: %d %d", come[0], come[1], others, ask[0], ask[1]); say(pl, q, NULL); }
         }
-        if (!drop && !boards && !stone && goods(pl, G_BOARDS) >= 6 && (g_site[p][i].road ? age >= 720.0f : age >= 120.0f)) drop = *b;
+        if (!drop && !byShip && !boards && !stone && goods(pl, G_BOARDS) >= 6 && (g_site[p][i].road ? age >= (GENE(pl, SEA) && typeOf(*b) == T_HARBOR ? 2400.0f : 720.0f) && !onTheWay(pl, *b, age) : age >= 120.0f)) drop = *b;
     }
     for (int i = 0; i < SITES; i++) if (!seen[i] && g_site[p][i].id) {
         g_site[p][i].id = 0; int there = 0;                 // gone: finished, or pulled down by the game because no road got there
@@ -993,6 +1013,7 @@ static int marchTo(u8* pl, const int* region, int land, int width, int* goal) {
     if (enemy && told[p] != 1 + (AT(enemy, PLAYER_INDEX, int) & 7)) { char t[80]; told[p] = (u8)(1 + (AT(enemy, PLAYER_INDEX, int) & 7)); wsprintfA(t, "marches toward P%d: %d generals, %d fields away", AT(enemy, PLAYER_INDEX, int), generals, best); say(pl, t, NULL); }
     return g_onMarch[p].on = enemy != NULL;
 }
+#include "sea.h"
 static u8 g_front[8];                                       // on the march and nothing close to the target yet: clearing the way there comes first
 static int bestFort(u8* a, u32 type, int* at) {
     u8* pl = AT(a, AI_PLAYER, u8*); int me = AT(pl, PLAYER_INDEX, int), found = 0, best = 0, width = *(int*)0x006C0BF0, height = *(int*)0x006C0BF4, goal[2] = { -1, -1 };
@@ -1007,6 +1028,7 @@ static int bestFort(u8* a, u32 type, int* at) {
     }
     u8* w = AT(GAME(), GAME_WORLD, u8*);
     // BRIDGE (0: off): a captured fort out there gets no road as long as foreign or free land lies between: the next fort goes there
+    if (goal[0] < 0 && GENE(pl, SEA) && g_calm[AT(pl, PLAYER_INDEX, int) & 7] && !march && !count(pl, T_HARBOR)) homePlace(a, pl, 0, goal);      // SEA: to the coast from which new land can be reached
     int bridge = 0, me_ = me & 7; if (GENE(pl, BRIDGE) && g_island[me_].world == (u32)w) for (int i = 0, least = 26; i < g_island[me_].n; i++) { EACH_FORT(o, pl) {
         int d = away(g_island[me_].at[i].x, g_island[me_].at[i].y, &AT(*o, B_POS, int)); if (d >= least || !finished(*o) || isIsland(pl, *o)) continue;
         least = d; bridge = 1; goal[0] = g_island[me_].at[i].x; goal[1] = g_island[me_].at[i].y;
@@ -1836,6 +1858,7 @@ static void THISCALL doneHook(u8* con) {
 }
 // The original looks for a place every 311 ticks and rests three times after each success: some minutes per building.
 void __stdcall expand(u8* m, u32 tick) {
+    sea(AT(m, MOD_AI, u8*), tick); if (!PLAIN_AI(AT(m, MOD_AI, u8*)) && GENE(AT(AT(m, MOD_AI, u8*), AI_PLAYER, u8*), SEA)) toSea(AT(m, MOD_AI, u8*), AT(AT(m, MOD_AI, u8*), AI_PLAYER, u8*));
     u8* pl = AT(AT(m, MOD_AI, u8*), AI_PLAYER, u8*); int boards = goods(pl, G_BOARDS), rich = boards >= GENE(pl, EXPAND_BOARDS);
     if (PLAIN(pl)) { if (tick % 311 == 0) ((void (THISCALL*)(u8*))0x0060FA50)(m); return; }
     // The game thinks about attacks once in 641 ticks, about a minute, and starts one fight at a time: too slow for a large army.
@@ -1849,7 +1872,7 @@ void __stdcall expand(u8* m, u32 tick) {
 }
 __asm__(".globl _expandStub\n_expandStub:\n pushl %edi\n pushl %ecx\n call _expand@8\n ret\n");      // edi: the AI's tick
 extern void expandStub(void);
-static int THISCALL shipsHook(u8* m) { int n = ((int (THISCALL*)(u8*))0x0060A950)(m); return PLAIN_AI(AT(m, 4, u8*)) ? 2 * n : n; }   // one ship for each harbor (was: two)
+static int THISCALL shipsHook(u8* m) { int n = ((int (THISCALL*)(u8*))0x0060A950)(m); if (PLAIN_AI(AT(m, 4, u8*))) return 2 * n; u8* pl = AT(AT(m, 4, u8*), AI_PLAYER, u8*); if (!GENE(pl, SEA)) return n; n += n > 0; return n > GENE(pl, SEA_SHIPS) ? GENE(pl, SEA_SHIPS) : n; }   // one ship for each harbor (was: two)
 
 // ---- training behind the border ----
 // The original AI empties every building more than 24 fields from an enemy and keeps the recruits in the headquarters,
@@ -1862,7 +1885,20 @@ static int recruits(u8* pl) {                               // soldiers that sti
     for (int r = 0; r < 4; r++) n += soldiersInStock(pl, r);
     return n;
 }
-static int campCount(u8* pl) { int n = 1 + recruits(pl) / GENE(pl, RECRUITS_PER_CAMP); return n > GENE(pl, CAMPS) ? GENE(pl, CAMPS) : n; }
+// CALM (0: off): soldiers on their way are not counted as recruits. So when three men left for the third camp there were too few for
+// three camps, they were called back, and then there were enough again: one man every five seconds through a door that lets out one
+// person or good every three, while mines had no food and sites no leveller. Now a camp is only given up with clearly fewer recruits.
+static int campCount(u8* pl) {
+    static struct { u32 world; float next; int n; } had[8]; int per = GENE(pl, RECRUITS_PER_CAMP), most = GENE(pl, CAMPS), p = AT(pl, PLAYER_INDEX, int) & 7;
+    if (!GENE(pl, CALM)) { int n = 1 + recruits(pl) / per; return n > most ? most : n; }
+    float t = now(); u32 world = AT(GAME(), GAME_WORLD, u32);
+    if (had[p].world != world || t >= had[p].next || had[p].next > t + 11.0f) {
+        int all = recruits(pl), n = 1 + all / per; if (n > most) n = most;
+        if (had[p].world == world && n < had[p].n && all + 12 >= (had[p].n - 1) * per) n = had[p].n;
+        had[p].world = world; had[p].next = t + 10.0f; had[p].n = n;
+    }
+    return had[p].n;
+}
 // DRILL (0: off), as good players do it: all privates wait in one warehouse far from the enemy, all coins go to the one or two large
 // forts next to it, and nobody lies about in the other forts behind the border. That warehouse takes no generals. When everybody
 // in a camp is a general, the whole camp is emptied at once and filled with privates again; the generals go to the forts at the
@@ -1921,7 +1957,7 @@ static void drillDepots(u8* pl) {
         g_drill[p].home[0] = AT(home, B_POS, int); g_drill[p].home[1] = AT(home, B_POS + 4, int); g_drill[p].ahead[0] = a[0]; g_drill[p].ahead[1] = a[1];
     }
     for (int i = 0; i < n; i++) {
-        for (int r = 0; r < 5; r++) TURN_AWAY(w, depot[i], rankGood(r), depot[i] == home ? r == 4 && ahead : depot[i] == ahead ? r < 4 : 1);
+        for (int r = 0; r < 5; r++) TURN_AWAY(w, depot[i], rankGood(r), soldiersGoToSea(pl, depot[i]) ? 0 : depot[i] == home ? r == 4 && ahead : depot[i] == ahead ? r < 4 : 1);
         if (AT(AT(depot[i], B_TYPE, u8*), TYPE_ID, u32) == 0xF6E26CB3u) for (int r = 0; r < 5; r++) AT(depot[i], DEPOT_RESERVE + 4 * r, int) = far_[i] < INLAND && r == 4 ? 3 : 0;
     }
     // no large fort to train in: the nearest smaller one grows
@@ -1969,7 +2005,7 @@ static void sayWaiting(u8* pl) {
         int in = 0, miss = 0, way = 0, forts = 0, coming = 0; for (int r = 0; r < 5; r++) in += ((int (THISCALL*)(u8*, const u32*))0x004621E0)(*b + B_DEPOT_STOCK, &(u32){ rankGood(r) });
         if (in < 5) continue;
         EACH_FORT(o, pl) if (finished(*o) && !AT(AT(*o, B_TYPE, u8*), TYPE_IS_DEPOT, u8)) {
-            int c = (int)(AT(*o, 0x35C, u32) - AT(*o, 0x358, u32)) >> 2, m = garrisonHook(*o) - c - BELONG(*o);
+            int c = (int)(AT(*o, 0x35C, u32) - AT(*o, 0x358, u32)) >> 2, m = garrisonOf(*o, 0) - c - BELONG(*o);
             coming += c; if (m > 0 || c) { u8 *x = NODE(*b), *y = NODE(*o); forts++; miss += m > 0 ? m : 0; way += x && y && AT(x, 0x68, u32) == AT(y, 0x68, u32) && AT(x, 0x6C, u32) == AT(y, 0x6C, u32); } }
         char s[200]; wsprintfA(s, "waiting: %d soldiers in %d,%d, exit %x, %d forts want: %d on the way or asked for, %d not asked, a way to %d", in, AT(*b, B_POS, int), AT(*b, B_POS + 4, int), AT(*b, 0x2F8, u32), forts, coming, miss, way); say(pl, s, NULL);
     }
@@ -1979,7 +2015,7 @@ static void drillCamp(u8* pl, u8* b) {                      // all of them gener
     for (int r = 0; r < 5; r++) { int c = RANK_COUNT(b, r); in += c; if (r < 4) low += c; }
     for (int i = 0; i < 8; i++) if (g_drill[p].out[i].since > 0.0f) { if (g_drill[p].out[i].x == x && g_drill[p].out[i].y == y) k = i; else if (t > g_drill[p].out[i].since + 90.0f) { g_drill[p].out[i].since = 0.0f; free_ = i; } } else free_ = i;
     if (k >= 0) { if (in && t < g_drill[p].out[k].since + 80.0f) { AT(b, B_MOVE_OUT, u8) = 1; return; } g_drill[p].out[k].since = 0.0f; }
-    else if (in && !low && !coming && free_ >= 0) {
+    else if (in && !low && !coming && free_ >= 0 && (!GENE(pl, CALM) || (int)(AT(b, B_SOLDIERS_END, u32) - AT(b, B_SOLDIERS_BEGIN, u32)) >> 2 <= in)) {      // CALM: not while privates are on their way to it
         g_drill[p].out[free_].x = x; g_drill[p].out[free_].y = y; g_drill[p].out[free_].since = t; AT(b, B_MOVE_OUT, u8) = 1;
         char s[80]; wsprintfA(s, "camp %d,%d: %d generals leave for the border", x, y, in); say(pl, s, NULL); return;
     }
@@ -2032,6 +2068,8 @@ static void THISCALL campsHook(u8* m) {
 static int campSize(u8* b) {
     int generals = RANK_COUNT(b, 4), inside = generals, coming = (int)(AT(b, 0x35C, u32) - AT(b, 0x358, u32)) >> 2, most = limitOf(b), n = most - generals, waiting = 0;
     for (int r = 0; r < 4; r++) { inside += RANK_COUNT(b, r); waiting += soldiersInStock(AT(b, B_PLAYER, u8*), r); }
+    // CALM: when the last private had left the warehouse, the camp wanted only those inside, and all who were on their way turned back
+    if (GENE(AT(b, B_PLAYER, u8*), CALM) && GENE(AT(b, B_PLAYER, u8*), DRILL) && !waiting) { int own = (int)(AT(b, B_SOLDIERS_END, u32) - AT(b, B_SOLDIERS_BEGIN, u32)) >> 2; if (own > most) own = most; return own > inside + coming ? own : inside + coming; }
     if (GENE(AT(b, B_PLAYER, u8*), DRILL)) return waiting ? most : inside + coming;       // drillCamp empties it
     if (inside > generals || !generals) return n < 1 ? 1 : n;
     if (coming) return inside + coming;
@@ -2214,7 +2252,16 @@ static int full(u8* b, int n) {
     return n;
 }
 int g_fullOf_(int p, int i) { return g_fullOf[p][i]; }
-static int __stdcall garrisonHook(u8* b) {                  // how many soldiers a building should have now
+// CALM: a full fort lets a private go for a general who waits in some warehouse, but the next man comes from the nearest one, and that
+// has only privates: he was sent back before he arrived, and so on for hours. If no general came, not again for five minutes.
+static int swaps(u8* b, int real) {
+    static struct { u32 world, id; int generals; float at; } had[512]; u32 world = AT(GAME(), GAME_WORLD, u32), id = AT(b, B_ID_LO, u32); int i = id & 511, in = RANK_COUNT(b, 4); float t = now();
+    if (!GENE(AT(b, B_PLAYER, u8*), CALM)) return 1;
+    if (had[i].world == world && had[i].id == id && had[i].at <= t && t - had[i].at < 300.0f && in <= had[i].generals) return t - had[i].at < 4.0f;
+    if (real) { had[i].world = world; had[i].id = id; had[i].generals = in; had[i].at = t; }
+    return 1;
+}
+static int garrisonOf(u8* b, int real) {                    // how many soldiers a building should have now; real 0: only asked for the log
     if (givesUp(b)) return 1;
     if (isCamp(b)) return campSize(b);
     int n = ((int (__stdcall*)(u8*))0x005F51F0)(b);
@@ -2226,8 +2273,9 @@ static int __stdcall garrisonHook(u8* b) {                  // how many soldiers
     if (PLAIN(AT(b, B_PLAYER, u8*)) || !C.camps || n < 2 || AT(b, B_ENEMY_DIST, int) >= INLAND || !aiOf(AT(b, B_PLAYER, u8*)) || AT(AT(b, B_PLAYER, u8*), PLAYER_STRONG_FIRST, int) != 1) return n;
     if ((int)(AT(b, B_SOLDIERS_END, u32) - AT(b, B_SOLDIERS_BEGIN, u32)) >> 2 != n || !(RANK_COUNT(b, 0) + RANK_COUNT(b, 1) + RANK_COUNT(b, 2))) return n;
     u32* general = ((u32* (THISCALL*)(u8*, int))0x0043D300)(((u8* (*)(void))0x00435C70)() + 0xAC, 4);
-    return goods(AT(b, B_PLAYER, u8*), *general) > 0 ? n - 1 : n;
+    return goods(AT(b, B_PLAYER, u8*), *general) > 0 && swaps(b, real) ? n - 1 : n;
 }
+static int __stdcall garrisonHook(u8* b) { return garrisonOf(b, 1); }
 int __stdcall campLeaves(u8* b) { return isCamp(b) || givesUp(b); }       // 1: the best soldier goes, else as the game's setting says
 __asm__(".globl _leaveStub\n_leaveStub:\n pushl %esi\n call _campLeaves@4\n testl %eax,%eax\n jnz 1f\n movl 8(%esi),%ecx\n cmpl $1,0x15C(%ecx)\n ret\n1:\n ret\n");
 extern void leaveStub(void);
@@ -2235,8 +2283,30 @@ extern void leaveStub(void);
 // BEST_DEPOT (0: off): the game sends every soldier from the nearest warehouse that has any, one at a time. The forts at the border
 // got privates from there for hours, sent them back for a general who was waiting in another warehouse, and got the next private,
 // while forty generals never left. Now a fort gets its soldier from the nearest warehouse with a general, a camp from one with lower ranks.
+// DOOR (0: off): the game looks at four requests for people every half second, and most of them find the door of their warehouse
+// busy, because goods leave through it as well. Levellers waited minutes for their next turn with six of them idle inside. Now the
+// requests whose warehouse is just sending somebody are passed over, so the four looks go to those that can be met. 2: workers first, 3: levellers first of all.
+static struct { u32 key, depot; float at; } g_door[1024]; static u32 g_doorWorld, g_looking; static struct { float at; int n; u32 id[96]; u8 busy[96]; } g_doors;
+static u32 requestKey(u8* q) { u32 k = AT(q, 0x18, u32);      // no address in it: in a network game every computer must decide the same
+    k = k * 31 + AT(q, REQUEST_FOR_LO, u32); k = k * 31 + AT(q, 0x50, u32); k = k * 31 + AT(q, 0x70, u32); return k ? k : 1; }
+static u8* doorSeen(u8* b) {                                // which warehouse the request just looked at would be met from
+    if (g_looking) { int i = g_looking & 1023; g_door[i].key = g_looking; g_door[i].depot = b ? AT(b, B_ID_LO, u32) : 0; g_door[i].at = now(); g_looking = 0; }
+    return b;
+}
+static int doorOf(u8* q) {                                  // 1: its warehouse is sending somebody, 0: free, -1: not known
+    u32 k = requestKey(q); int i = k & 1023; float t = now(), age = t - g_door[i].at;
+    if (g_door[i].key != k || age < 0.0f || age > 20.0f) return -1;
+    if (!g_door[i].depot) return -1;
+    if (g_doors.at != t) {
+        u8* w = AT(GAME(), GAME_WORLD, u8*); g_doors.at = t; g_doors.n = 0;
+        for (u8** b = AT(w, WORLD_BUILDINGS_BEGIN, u8**); b != AT(w, WORLD_BUILDINGS_END, u8**) && g_doors.n < 96; b++)
+            if (AT(AT(*b, B_TYPE, u8*), TYPE_IS_DEPOT, u8)) { g_doors.id[g_doors.n] = AT(*b, B_ID_LO, u32); g_doors.busy[g_doors.n++] = AT(*b, 0x2F8, int) != 0; }
+    }
+    for (int j = 0; j < g_doors.n; j++) if (g_doors.id[j] == g_door[i].depot) return g_doors.busy[j];
+    return -1;
+}
 static u8* THISCALL supplierHook(u8* m, u8* pl, u32 good, u8* pos, u8* fort) {
-    u8* b = ((u8* (THISCALL*)(u8*, u8*, u32, u8*, u8*))0x005E8310)(m, pl, good, pos, fort), *best = NULL; int least = 1 << 30, camp;
+    u8* b = ((u8* (THISCALL*)(u8*, u8*, u32, u8*, u8*))0x005E8310)(m, pl, good, pos, fort), *best = NULL; doorSeen(b); int least = 1 << 30, camp;
     if (FLOW_LOG) noteRequest(AT(pl, PLAYER_INDEX, int) & 7, m, good, b);
     int* q = g_asked[AT(pl, PLAYER_INDEX, int) & 7]; if (good == 0x15E86843u && fort) { q[0]++; q[1] += !b; q[5] += b && AT(b, 0x2F8, int); }
     if (!b || !fort || good != 0x15E86843u || !C.camps || PLAIN(pl) || !GENE(pl, BEST_DEPOT) || !aiOf(pl) || AT(fort, B_PLAYER, u8*) != pl || givesUp(fort)) return b;
@@ -2263,7 +2333,7 @@ static int donkeyAt(u8* pl) {
             if (((int (THISCALL*)(u8*, const u32*))0x004621E0)(*b + B_DEPOT_STOCK, &(u32){ J_DONKEY }) > 0 || ((int (THISCALL*)(u8*, const u32*))0x004621E0)(*b + B_DEPOT_STOCK, &(u32){ G_DONKEY }) > 0) return 1;
     return 0;
 }
-u8* __stdcall pickRequest(u8* m, u8* request) {
+static u8* pickOther(u8* m, u8* request) {
     if (AT(request, 0x18, u32) != J_DONKEY) return request;
     u8** a = AT(m, 0xC, u8**); int n = (int)(AT(m, 0x10, u8**) - a), i = AT(m, 0x18, int), known = 0; u8* who[8]; int has_[8];
     for (int k = 0; k < n; k++, i++) {
@@ -2279,6 +2349,26 @@ u8* __stdcall pickRequest(u8* m, u8* request) {
         AT(m, 0x18, int) = i; return q;
     }
     return request;
+}
+static int doorGene(u8* q) { u8* pl = ((u8* (THISCALL*)(u8*))0x005F0FF0)(q); return pl && !(aiOf(pl) && PLAIN(pl)) ? GENE(pl, DOOR) : 0; }
+static int gone(u8* q) { return AT(q, 0x54, int) < 0 && AT(q, 0x34, int) < 0 && AT(q, 0x74, int) < 0; }
+u8* __stdcall pickRequest(u8* m, u8* request) {
+    u32 world = AT(GAME(), GAME_WORLD, u32); if (g_doorWorld != world) { memset(g_door, 0, sizeof(g_door)); g_doors.at = -1.0f; g_doorWorld = world; }
+    u8* q = request = pickOther(m, request); g_looking = 0; if (gone(q)) return q;
+    u8** a = AT(m, 0xC, u8**); int n = (int)(AT(m, 0x10, u8**) - a), i = AT(m, 0x18, int); float t = now();
+    if (i < 0 || i >= n || a[i] != q) { g_looking = requestKey(q); return q; }
+    for (int first = 1; first >= 0; first--) for (int k = 0; k < n; k++) {      // workers whose warehouse is free at this moment, each at most every three seconds; 3: levellers before all others, since a site cannot begin without
+        u8* x = a[k]; u32 job = AT(x, 0x18, u32); if (job == 0x15E86843u || job == J_DONKEY || (first && job != 0x2740000Eu) || gone(x)) continue;
+        u32 key = requestKey(x); if (g_door[key & 1023].key != key || t - g_door[key & 1023].at < (first ? 0.4f : 3.0f) || doorOf(x) || doorGene(x) < 2 + first) continue;
+        g_looking = key; return x;
+    }
+    for (int k = 0; k < n; k++, i++) {
+        if (i >= n) i = 0;
+        u8* x = a[i]; if (gone(x)) break;
+        if ((AT(x, 0x18, u32) == J_DONKEY && x != request) || (doorOf(x) == 1 && doorGene(x))) continue;
+        AT(m, 0x18, int) = i; g_looking = requestKey(x); return x;
+    }
+    g_looking = requestKey(q); return q;
 }
 __asm__(".globl _requestStub\n_requestStub:\n pushl %ecx\n pushl %esi\n pushl %ecx\n call _pickRequest@8\n popl %ecx\n movl %eax,%esi\n movl %eax,4(%esp)\n movl $0x5E8920,%eax\n jmp *%eax\n");
 extern void requestStub(void);
@@ -2639,6 +2729,14 @@ static u8* THISCALL edgeHook(u8* world, void* what, const int* pos) {
 static void THISCALL noAreaHook(u8* area, u8* site) {
     static u8 none[0x100]; ((void (THISCALL*)(u8*, u8*))0x005FF860)(area ? area : none, site);
 }
+// A sound that belongs to a person or building on the screen asks for it every frame. When that is just gone (map The Second Wave, after
+// 2 h 10 min) the game read address 0x30: crash at 0x0056C306. The sound is let go now, as when it belongs to something else.
+u8* __stdcall soundOwner(u8* shown) {
+    static u8 none[0x40]; u32 f = **(u32**)shown; if (!AT(none, 0x10, u32)) memset(none + 0x10, 0xFE, 8);      // an id that nothing has
+    u8* o = f == 0x0056C300 && !AT(shown, 0x8C, u32) ? NULL : ((u8* (THISCALL*)(u8*))f)(shown); return o ? o : none;
+}
+void soundStub(void);
+__asm__(".globl _soundStub\n_soundStub:\n pushl %ecx\n call _soundOwner@4\n movl 0x10(%eax),%ecx\n ret\n");
 static u8* THISCALL noHouseHook(u8* at) { return (u32)at < 0x1000 ? NULL : ((u8* (THISCALL*)(u8*))0x005FE240)(at); }
 static int option(const WCHAR* key, int standard, int lo, int hi) {
     int v = GetPrivateProfileIntW(L"BetterAI", key, standard, g_host->ini);
@@ -2754,6 +2852,10 @@ __declspec(dllexport) int __cdecl S2ModInit(const S2Host* host) {
               patchCall(0x005E8482, 0x005ECBE0, (void*)dispatchStub, 0xE8) && patchCall(0x005E8986, 0x005E8310, (void*)supplierHook, 0xE8) && patchCall(0x005E8F10, 0x005E8920, (void*)requestStub, 0xE8) && patchCall(0x006013F7, 0x006010E0, (void*)soldiersHook, 0xE8) && patchCall(0x00601417, 0x006010E0, (void*)soldiersHook, 0xE8) && host->writeCode(0x005F540B, c, 10);
     }
     ok &= patchCall(0x005DBFDF, 0x004EC260, (void*)noRoadHook, 0xE8) && patchCall(0x005E1D33, 0x005FE240, (void*)noHouseHook, 0xE8);
+    if (host->sameBytes(0x00584D4F, "\x8B\x01\xFF\x10\x8B\x48\x10", 7)) {
+        u8 c[7] = { 0xE8, 0, 0, 0, 0, 0x66, 0x90 }; AT(c, 1, u32) = (u32)soundStub - (0x00584D4F + 5); ok &= host->writeCode(0x00584D4F, c, 7);
+    } else host->log("better_ai", "WARNING: no guard for sounds without an owner, game code differs");
+    if (C.expand) ok &= patchCall(0x0060409A, 0x006111B0, (void*)expeditionHook, 0xE8);
     ok &= patchCall(0x006085D2, 0x005FF860, (void*)noAreaHook, 0xE8);
     ok &= patchCall(0x005E1D77, 0x005E1C60, (void*)edgeHook, 0xE8) && patchCall(0x005E1ED7, 0x005E1C60, (void*)edgeHook, 0xE8) && patchCall(0x005E203C, 0x005E1C60, (void*)edgeHook, 0xE8) && patchCall(0x005E22D4, 0x005E1C60, (void*)edgeHook, 0xE8) && patchCall(0x005E23EE, 0x005E1C60, (void*)edgeHook, 0xE8);
     if (C.attack) ok &= patchCall(0x00610A1C, 0x006120C0, (void*)attackHook, 0xE9) && patchCall(0x00610A13, 0x00613FA0, (void*)chooseHook, 0xE8);

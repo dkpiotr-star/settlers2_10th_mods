@@ -7,7 +7,7 @@
 #include "command_names.h"
 S2_RUNTIME
 
-#define PACKAGE "1.8.1"
+#define PACKAGE "1.8.13"
 static const S2Host* g_host;
 static HANDLE g_file = INVALID_HANDLE_VALUE;
 static DWORD g_start, g_bytes;
